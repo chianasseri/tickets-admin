@@ -1,1357 +1,151 @@
-<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مدیریت بلیت (مادر)</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#6d28d9">
-<style>*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Vazirmatn,sans-serif;background:#f3f4f6;color:#111}
-header{background:#6d28d9;color:#fff;padding:10px;display:flex;gap:8px;align-items:center}header b{flex:1}
-button,.btn{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:9px 12px;font:inherit;cursor:pointer;text-align:center}button.g,.btn.g{background:#6b7280}button.r{background:#dc2626}
-main{padding:10px;max-width:760px;margin:auto}section{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px}
-input,select{width:100%;padding:9px;margin:4px 0;border:1px solid #ccc;border-radius:8px;font:inherit}input[type=checkbox]{width:auto;margin:0 4px}
-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}nav button{background:#e5e7eb;color:#111;flex:1}nav button.on{background:#6d28d9;color:#fff}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.stats{display:flex;gap:8px;text-align:center}.stats div{flex:1;background:#eef2ff;border-radius:10px;padding:8px}.stats b{display:block;font-size:24px}
-.t,.us{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:8px;border-bottom:1px solid #eee}.t.u2 span{text-decoration:line-through;color:#999}
-video{width:100%;border-radius:10px;background:#000;max-height:50vh}#res{padding:14px;border-radius:10px;margin-top:8px;font-size:18px;text-align:center;display:none}.ok{background:#bbf7d0}.dup{background:#fde68a}.bad{background:#fecaca}
-small{color:#555}.lg{font-size:13px;border-bottom:1px solid #eee;padding:4px 0}details{margin:8px 0}summary{cursor:pointer;font-weight:bold}</style></head><body>
-<header><b>مدیریت بلیت (مادر)</b><span id="who"></span><button id="lk" class="g" hidden onclick="lock()">🔒 قفل</button></header><main>
-<section id="login">
- <div id="lg-has"><b>ورود</b><input id="un" placeholder="نام کاربری" autocomplete="username"><input id="pw" type="password" placeholder="رمز عبور" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"><button onclick="login()" style="width:100%">🔓 ورود</button></div>
- <div id="lg-none"><b>روی این دستگاه هنوز دیتابیسی نیست.</b><br><small>فایل دیتابیس رمزگذاری‌شده را بارگذاری کنید یا از GitHub بگیرید.</small></div>
- <div class="row" style="margin-top:8px"><label class="btn g">📂 بارگذاری فایل دیتابیس<input type="file" hidden onchange="fileLoad(this.files[0]);this.value=''"></label></div>
- <details><summary>☁️ دریافت از GitHub</summary><input id="br" dir="ltr" placeholder="username/private-repo"><input id="bt" dir="ltr" type="password" placeholder="توکن GitHub"><input id="bp" dir="ltr" value="tickets-db.json"><button onclick="ghBoot()" style="width:100%">⬇️ دریافت</button></details>
- <div id="lg-new"><details><summary>🆕 ساخت دیتابیس جدید (مدیر)</summary><input id="nn" placeholder="نام کاربری مدیر"><input id="np0" type="password" placeholder="رمز (حداقل ۶ کاراکتر)"><input id="np1" type="password" placeholder="تکرار رمز"><small>برای تبدیل فایل قدیمی بدون رمز، اول آن را با «بارگذاری فایل دیتابیس» انتخاب کنید.</small><button onclick="mkNew()" style="width:100%">ساخت</button></details></div><small id="lmsg"></small></section>
-<div id="app" hidden><nav id="tabs"></nav>
-<section id="t-issue" class="tab" hidden>
- <div id="evbox"><b>اطلاعات مراسم</b><input id="evt" placeholder="عنوان مراسم"><div class="row"><input id="evd" placeholder="تاریخ (مثلاً ۱۴۰۵/۰۹/۲۵)"><input id="evh" placeholder="ساعت (مثلاً ۱۹:۳۰)"></div><button onclick="saveEv()" style="width:100%">💾 ذخیره‌ی اطلاعات مراسم</button><hr></div>
- <div id="addbox"><b>صدور بلیت</b><div class="row"><input id="fn" placeholder="نام"><input id="ln" placeholder="نام خانوادگی"></div><input id="nid" placeholder="کد ملی" inputmode="numeric" maxlength="10"><button onclick="add()" style="width:100%">➕ افزودن بلیت</button><hr></div>
- <div id="pdfbox"><button class="g" onclick="makePdf()" style="width:100%">📄 ساخت PDF همه‌ی بلیت‌ها (۴ بلیت در هر صفحه A4)</button><small id="pgm"></small><hr></div>
- <div class="stats"><div>کل<b class="s1">0</b></div><div>وارد شده<b class="s2">0</b></div><div>باقی‌مانده<b class="s3">0</b></div></div>
- <input id="q" placeholder="جستجو…" oninput="renderAll()"><div id="li" class="lst"></div></section>
-<section id="t-scan" class="tab" hidden><video id="v" playsinline muted></video><canvas id="c" hidden></canvas>
- <div class="row" style="margin-top:8px"><button onclick="startCam()">📷 شروع اسکن</button><button class="g" onclick="stopCam()">⏹ توقف</button><button class="g" id="tb" onclick="torch()">💡 چراغ</button></div>
- <small id="dbg"></small><div id="res"></div><hr><div class="stats"><div>کل<b class="s1">0</b></div><div>وارد شده<b class="s2">0</b></div><div>باقی‌مانده<b class="s3">0</b></div></div>
- <input id="q2" placeholder="جستجو…" oninput="renderAll()"><div id="ls" class="lst"></div></section>
-<section id="t-users" class="tab" hidden><b>کاربران و دسترسی‌ها</b><div id="ul"></div>
- <details><summary>➕ افزودن کاربر</summary><input id="nu" placeholder="نام کاربری"><input id="np" type="password" placeholder="رمز (حداقل ۶ کاراکتر)">
- <label><input type="checkbox" id="pa" checked>صدور</label> <label><input type="checkbox" id="pd">حذف</label> <label><input type="checkbox" id="pp" checked>PDF</label> <label><input type="checkbox" id="pe" checked>مراسم</label> <label><input type="checkbox" id="ps">کنترل</label> <label><input type="checkbox" id="pm">مدیر</label>
- <button onclick="addUser()" style="width:100%">ساخت کاربر</button><small id="um"></small></details>
- <details><summary>☁️ تنظیمات GitHub (برای همگام‌سازی همه‌ی کاربران)</summary><input id="ghr" dir="ltr" placeholder="username/private-repo"><input id="ght" dir="ltr" type="password" placeholder="توکن (Contents: Read and write)"><input id="ghp" dir="ltr" value="tickets-db.json"><button onclick="saveGh()" style="width:100%">ذخیره‌ی تنظیمات</button><small>توکن داخل دیتابیس رمزگذاری‌شده نگه‌داری می‌شود. بعد از حذف یک کاربر، توکن را عوض کنید.</small></details>
- <details><summary>🔑 تغییر رمز خودم</summary><input id="op" type="password" placeholder="رمز جدید (حداقل ۶ کاراکتر)"><button onclick="chPw()" style="width:100%">تغییر رمز</button></details></section>
-<section id="t-log" class="tab" hidden><b>فعالیت کاربران</b><div id="lst"></div><select id="lf" onchange="renderAll()"></select><div id="lgl"></div></section>
-<section id="t-sync" class="tab" hidden><b>همگام‌سازی و پشتیبان</b>
- <div class="row"><button onclick="doPush()">⬆️ ارسال به GitHub</button><button class="g" onclick="doPull()">⬇️ دریافت و ادغام</button></div>
- <label><input type="checkbox" id="auto" onchange="setAuto(this.checked)">همگام‌سازی خودکار (هر ۳۰ ثانیه، با اینترنت)</label>
- <div class="row"><button class="g" onclick="saveFile()">💾 ذخیره‌ی فایل دیتابیس (رمزگذاری‌شده)</button><label class="btn g">📂 ادغام با فایل دیگر<input type="file" hidden onchange="mergeFile(this.files[0]);this.value=''"></label></div>
- <button class="r" id="gdel" onclick="ghDel()" style="width:100%;margin-top:8px">🗑 حذف فایل از GitHub (مدیر)</button><small id="sst"></small></section></div></main>
-<script>/* QR generator: Kazuhiko Arase, MIT license */
-(function(){var defs={},cache={};function req(n){n=n.replace("./","");if(cache[n])return cache[n].exports;var m=cache[n]={exports:{}};defs[n](m,m.exports,req);return m.exports}
-defs["QR8bitByte"]=function(module,exports,require){var QRMode = require('./QRMode');
-
-function QR8bitByte(data) {
-	this.mode = QRMode.MODE_8BIT_BYTE;
-	this.data = data;
-}
-
-QR8bitByte.prototype = {
-
-	getLength : function() {
-		return this.data.length;
-	},
-	
-	write : function(buffer) {
-		for (var i = 0; i < this.data.length; i++) {
-			// not JIS ...
-			buffer.put(this.data.charCodeAt(i), 8);
-		}
-	}
-};
-
-module.exports = QR8bitByte;
-
-};
-defs["QRBitBuffer"]=function(module,exports,require){function QRBitBuffer() {
-	this.buffer = [];
-	this.length = 0;
-}
-
-QRBitBuffer.prototype = {
-
-	get : function(index) {
-		var bufIndex = Math.floor(index / 8);
-		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
-	},
-	
-	put : function(num, length) {
-		for (var i = 0; i < length; i++) {
-			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
-		}
-	},
-	
-	getLengthInBits : function() {
-		return this.length;
-	},
-	
-	putBit : function(bit) {
-	
-		var bufIndex = Math.floor(this.length / 8);
-		if (this.buffer.length <= bufIndex) {
-			this.buffer.push(0);
-		}
-	
-		if (bit) {
-			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
-		}
-	
-		this.length++;
-	}
-};
-
-module.exports = QRBitBuffer;
-
-};
-defs["QRErrorCorrectLevel"]=function(module,exports,require){module.exports = {
-	L : 1,
-	M : 0,
-	Q : 3,
-	H : 2
-};
-
-
-};
-defs["QRMaskPattern"]=function(module,exports,require){module.exports = {
-	PATTERN000 : 0,
-	PATTERN001 : 1,
-	PATTERN010 : 2,
-	PATTERN011 : 3,
-	PATTERN100 : 4,
-	PATTERN101 : 5,
-	PATTERN110 : 6,
-	PATTERN111 : 7
-};
-
-};
-defs["QRMath"]=function(module,exports,require){var QRMath = {
-
-	glog : function(n) {
-	
-		if (n < 1) {
-			throw new Error("glog(" + n + ")");
-		}
-		
-		return QRMath.LOG_TABLE[n];
-	},
-	
-	gexp : function(n) {
-	
-		while (n < 0) {
-			n += 255;
-		}
-	
-		while (n >= 256) {
-			n -= 255;
-		}
-	
-		return QRMath.EXP_TABLE[n];
-	},
-	
-	EXP_TABLE : new Array(256),
-	
-	LOG_TABLE : new Array(256)
-
-};
-	
-for (var i = 0; i < 8; i++) {
-	QRMath.EXP_TABLE[i] = 1 << i;
-}
-for (var i = 8; i < 256; i++) {
-	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
-		^ QRMath.EXP_TABLE[i - 5]
-		^ QRMath.EXP_TABLE[i - 6]
-		^ QRMath.EXP_TABLE[i - 8];
-}
-for (var i = 0; i < 255; i++) {
-	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
-}
-
-module.exports = QRMath;
-
-};
-defs["QRMode"]=function(module,exports,require){module.exports = {
-    MODE_NUMBER :       1 << 0,
-    MODE_ALPHA_NUM :    1 << 1,
-    MODE_8BIT_BYTE :    1 << 2,
-    MODE_KANJI :        1 << 3
-};
-
-};
-defs["QRPolynomial"]=function(module,exports,require){var QRMath = require('./QRMath');
-
-function QRPolynomial(num, shift) {
-	if (num.length === undefined) {
-		throw new Error(num.length + "/" + shift);
-	}
-
-	var offset = 0;
-
-	while (offset < num.length && num[offset] === 0) {
-		offset++;
-	}
-
-	this.num = new Array(num.length - offset + shift);
-	for (var i = 0; i < num.length - offset; i++) {
-		this.num[i] = num[i + offset];
-	}
-}
-
-QRPolynomial.prototype = {
-
-	get : function(index) {
-		return this.num[index];
-	},
-	
-	getLength : function() {
-		return this.num.length;
-	},
-	
-	multiply : function(e) {
-	
-		var num = new Array(this.getLength() + e.getLength() - 1);
-	
-		for (var i = 0; i < this.getLength(); i++) {
-			for (var j = 0; j < e.getLength(); j++) {
-				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
-			}
-		}
-	
-		return new QRPolynomial(num, 0);
-	},
-	
-	mod : function(e) {
-	
-		if (this.getLength() - e.getLength() < 0) {
-			return this;
-		}
-	
-		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
-	
-		var num = new Array(this.getLength() );
-		
-		for (var i = 0; i < this.getLength(); i++) {
-			num[i] = this.get(i);
-		}
-		
-		for (var x = 0; x < e.getLength(); x++) {
-			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
-		}
-	
-		// recursive call
-		return new QRPolynomial(num, 0).mod(e);
-	}
-};
-
-module.exports = QRPolynomial;
-
-};
-defs["QRRSBlock"]=function(module,exports,require){var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
-
-function QRRSBlock(totalCount, dataCount) {
-	this.totalCount = totalCount;
-	this.dataCount  = dataCount;
-}
-
-QRRSBlock.RS_BLOCK_TABLE = [
-
-	// L
-	// M
-	// Q
-	// H
-
-	// 1
-	[1, 26, 19],
-	[1, 26, 16],
-	[1, 26, 13],
-	[1, 26, 9],
-	
-	// 2
-	[1, 44, 34],
-	[1, 44, 28],
-	[1, 44, 22],
-	[1, 44, 16],
-
-	// 3
-	[1, 70, 55],
-	[1, 70, 44],
-	[2, 35, 17],
-	[2, 35, 13],
-
-	// 4		
-	[1, 100, 80],
-	[2, 50, 32],
-	[2, 50, 24],
-	[4, 25, 9],
-	
-	// 5
-	[1, 134, 108],
-	[2, 67, 43],
-	[2, 33, 15, 2, 34, 16],
-	[2, 33, 11, 2, 34, 12],
-	
-	// 6
-	[2, 86, 68],
-	[4, 43, 27],
-	[4, 43, 19],
-	[4, 43, 15],
-	
-	// 7		
-	[2, 98, 78],
-	[4, 49, 31],
-	[2, 32, 14, 4, 33, 15],
-	[4, 39, 13, 1, 40, 14],
-	
-	// 8
-	[2, 121, 97],
-	[2, 60, 38, 2, 61, 39],
-	[4, 40, 18, 2, 41, 19],
-	[4, 40, 14, 2, 41, 15],
-	
-	// 9
-	[2, 146, 116],
-	[3, 58, 36, 2, 59, 37],
-	[4, 36, 16, 4, 37, 17],
-	[4, 36, 12, 4, 37, 13],
-	
-	// 10		
-	[2, 86, 68, 2, 87, 69],
-	[4, 69, 43, 1, 70, 44],
-	[6, 43, 19, 2, 44, 20],
-	[6, 43, 15, 2, 44, 16],
-
-	// 11
-	[4, 101, 81],
-	[1, 80, 50, 4, 81, 51],
-	[4, 50, 22, 4, 51, 23],
-	[3, 36, 12, 8, 37, 13],
-
-	// 12
-	[2, 116, 92, 2, 117, 93],
-	[6, 58, 36, 2, 59, 37],
-	[4, 46, 20, 6, 47, 21],
-	[7, 42, 14, 4, 43, 15],
-
-	// 13
-	[4, 133, 107],
-	[8, 59, 37, 1, 60, 38],
-	[8, 44, 20, 4, 45, 21],
-	[12, 33, 11, 4, 34, 12],
-
-	// 14
-	[3, 145, 115, 1, 146, 116],
-	[4, 64, 40, 5, 65, 41],
-	[11, 36, 16, 5, 37, 17],
-	[11, 36, 12, 5, 37, 13],
-
-	// 15
-	[5, 109, 87, 1, 110, 88],
-	[5, 65, 41, 5, 66, 42],
-	[5, 54, 24, 7, 55, 25],
-	[11, 36, 12],
-
-	// 16
-	[5, 122, 98, 1, 123, 99],
-	[7, 73, 45, 3, 74, 46],
-	[15, 43, 19, 2, 44, 20],
-	[3, 45, 15, 13, 46, 16],
-
-	// 17
-	[1, 135, 107, 5, 136, 108],
-	[10, 74, 46, 1, 75, 47],
-	[1, 50, 22, 15, 51, 23],
-	[2, 42, 14, 17, 43, 15],
-
-	// 18
-	[5, 150, 120, 1, 151, 121],
-	[9, 69, 43, 4, 70, 44],
-	[17, 50, 22, 1, 51, 23],
-	[2, 42, 14, 19, 43, 15],
-
-	// 19
-	[3, 141, 113, 4, 142, 114],
-	[3, 70, 44, 11, 71, 45],
-	[17, 47, 21, 4, 48, 22],
-	[9, 39, 13, 16, 40, 14],
-
-	// 20
-	[3, 135, 107, 5, 136, 108],
-	[3, 67, 41, 13, 68, 42],
-	[15, 54, 24, 5, 55, 25],
-	[15, 43, 15, 10, 44, 16],
-
-	// 21
-	[4, 144, 116, 4, 145, 117],
-	[17, 68, 42],
-	[17, 50, 22, 6, 51, 23],
-	[19, 46, 16, 6, 47, 17],
-
-	// 22
-	[2, 139, 111, 7, 140, 112],
-	[17, 74, 46],
-	[7, 54, 24, 16, 55, 25],
-	[34, 37, 13],
-
-	// 23
-	[4, 151, 121, 5, 152, 122],
-	[4, 75, 47, 14, 76, 48],
-	[11, 54, 24, 14, 55, 25],
-	[16, 45, 15, 14, 46, 16],
-
-	// 24
-	[6, 147, 117, 4, 148, 118],
-	[6, 73, 45, 14, 74, 46],
-	[11, 54, 24, 16, 55, 25],
-	[30, 46, 16, 2, 47, 17],
-
-	// 25
-	[8, 132, 106, 4, 133, 107],
-	[8, 75, 47, 13, 76, 48],
-	[7, 54, 24, 22, 55, 25],
-	[22, 45, 15, 13, 46, 16],
-
-	// 26
-	[10, 142, 114, 2, 143, 115],
-	[19, 74, 46, 4, 75, 47],
-	[28, 50, 22, 6, 51, 23],
-	[33, 46, 16, 4, 47, 17],
-
-	// 27
-	[8, 152, 122, 4, 153, 123],
-	[22, 73, 45, 3, 74, 46],
-	[8, 53, 23, 26, 54, 24],
-	[12, 45, 15, 28, 46, 16],
-
-	// 28
-	[3, 147, 117, 10, 148, 118],
-	[3, 73, 45, 23, 74, 46],
-	[4, 54, 24, 31, 55, 25],
-	[11, 45, 15, 31, 46, 16],
-
-	// 29
-	[7, 146, 116, 7, 147, 117],
-	[21, 73, 45, 7, 74, 46],
-	[1, 53, 23, 37, 54, 24],
-	[19, 45, 15, 26, 46, 16],
-
-	// 30
-	[5, 145, 115, 10, 146, 116],
-	[19, 75, 47, 10, 76, 48],
-	[15, 54, 24, 25, 55, 25],
-	[23, 45, 15, 25, 46, 16],
-
-	// 31
-	[13, 145, 115, 3, 146, 116],
-	[2, 74, 46, 29, 75, 47],
-	[42, 54, 24, 1, 55, 25],
-	[23, 45, 15, 28, 46, 16],
-
-	// 32
-	[17, 145, 115],
-	[10, 74, 46, 23, 75, 47],
-	[10, 54, 24, 35, 55, 25],
-	[19, 45, 15, 35, 46, 16],
-
-	// 33
-	[17, 145, 115, 1, 146, 116],
-	[14, 74, 46, 21, 75, 47],
-	[29, 54, 24, 19, 55, 25],
-	[11, 45, 15, 46, 46, 16],
-
-	// 34
-	[13, 145, 115, 6, 146, 116],
-	[14, 74, 46, 23, 75, 47],
-	[44, 54, 24, 7, 55, 25],
-	[59, 46, 16, 1, 47, 17],
-
-	// 35
-	[12, 151, 121, 7, 152, 122],
-	[12, 75, 47, 26, 76, 48],
-	[39, 54, 24, 14, 55, 25],
-	[22, 45, 15, 41, 46, 16],
-
-	// 36
-	[6, 151, 121, 14, 152, 122],
-	[6, 75, 47, 34, 76, 48],
-	[46, 54, 24, 10, 55, 25],
-	[2, 45, 15, 64, 46, 16],
-
-	// 37
-	[17, 152, 122, 4, 153, 123],
-	[29, 74, 46, 14, 75, 47],
-	[49, 54, 24, 10, 55, 25],
-	[24, 45, 15, 46, 46, 16],
-
-	// 38
-	[4, 152, 122, 18, 153, 123],
-	[13, 74, 46, 32, 75, 47],
-	[48, 54, 24, 14, 55, 25],
-	[42, 45, 15, 32, 46, 16],
-
-	// 39
-	[20, 147, 117, 4, 148, 118],
-	[40, 75, 47, 7, 76, 48],
-	[43, 54, 24, 22, 55, 25],
-	[10, 45, 15, 67, 46, 16],
-
-	// 40
-	[19, 148, 118, 6, 149, 119],
-	[18, 75, 47, 31, 76, 48],
-	[34, 54, 24, 34, 55, 25],
-	[20, 45, 15, 61, 46, 16]
-];
-
-QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
-	
-	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
-	
-	if (rsBlock === undefined) {
-		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
-	}
-
-	var length = rsBlock.length / 3;
-	
-	var list = [];
-	
-	for (var i = 0; i < length; i++) {
-
-		var count = rsBlock[i * 3 + 0];
-		var totalCount = rsBlock[i * 3 + 1];
-		var dataCount  = rsBlock[i * 3 + 2];
-
-		for (var j = 0; j < count; j++) {
-			list.push(new QRRSBlock(totalCount, dataCount) );	
-		}
-	}
-	
-	return list;
-};
-
-QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
-
-	switch(errorCorrectLevel) {
-	case QRErrorCorrectLevel.L :
-		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
-	case QRErrorCorrectLevel.M :
-		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
-	case QRErrorCorrectLevel.Q :
-		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
-	case QRErrorCorrectLevel.H :
-		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
-	default :
-		return undefined;
-	}
-};
-
-module.exports = QRRSBlock;
-
-};
-defs["QRUtil"]=function(module,exports,require){var QRMode = require('./QRMode');
-var QRPolynomial = require('./QRPolynomial');
-var QRMath = require('./QRMath');
-var QRMaskPattern = require('./QRMaskPattern');
-
-var QRUtil = {
-
-    PATTERN_POSITION_TABLE : [
-        [],
-        [6, 18],
-        [6, 22],
-        [6, 26],
-        [6, 30],
-        [6, 34],
-        [6, 22, 38],
-        [6, 24, 42],
-        [6, 26, 46],
-        [6, 28, 50],
-        [6, 30, 54],        
-        [6, 32, 58],
-        [6, 34, 62],
-        [6, 26, 46, 66],
-        [6, 26, 48, 70],
-        [6, 26, 50, 74],
-        [6, 30, 54, 78],
-        [6, 30, 56, 82],
-        [6, 30, 58, 86],
-        [6, 34, 62, 90],
-        [6, 28, 50, 72, 94],
-        [6, 26, 50, 74, 98],
-        [6, 30, 54, 78, 102],
-        [6, 28, 54, 80, 106],
-        [6, 32, 58, 84, 110],
-        [6, 30, 58, 86, 114],
-        [6, 34, 62, 90, 118],
-        [6, 26, 50, 74, 98, 122],
-        [6, 30, 54, 78, 102, 126],
-        [6, 26, 52, 78, 104, 130],
-        [6, 30, 56, 82, 108, 134],
-        [6, 34, 60, 86, 112, 138],
-        [6, 30, 58, 86, 114, 142],
-        [6, 34, 62, 90, 118, 146],
-        [6, 30, 54, 78, 102, 126, 150],
-        [6, 24, 50, 76, 102, 128, 154],
-        [6, 28, 54, 80, 106, 132, 158],
-        [6, 32, 58, 84, 110, 136, 162],
-        [6, 26, 54, 82, 110, 138, 166],
-        [6, 30, 58, 86, 114, 142, 170]
-    ],
-
-    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
-    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
-    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
-
-    getBCHTypeInfo : function(data) {
-        var d = data << 10;
-        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
-            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
-        }
-        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
-    },
-
-    getBCHTypeNumber : function(data) {
-        var d = data << 12;
-        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
-            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
-        }
-        return (data << 12) | d;
-    },
-
-    getBCHDigit : function(data) {
-
-        var digit = 0;
-
-        while (data !== 0) {
-            digit++;
-            data >>>= 1;
-        }
-
-        return digit;
-    },
-
-    getPatternPosition : function(typeNumber) {
-        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
-    },
-
-    getMask : function(maskPattern, i, j) {
-        
-        switch (maskPattern) {
-            
-        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
-        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
-        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
-        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
-        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
-        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
-        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
-        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
-
-        default :
-            throw new Error("bad maskPattern:" + maskPattern);
-        }
-    },
-
-    getErrorCorrectPolynomial : function(errorCorrectLength) {
-
-        var a = new QRPolynomial([1], 0);
-
-        for (var i = 0; i < errorCorrectLength; i++) {
-            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
-        }
-
-        return a;
-    },
-
-    getLengthInBits : function(mode, type) {
-
-        if (1 <= type && type < 10) {
-
-            // 1 - 9
-
-            switch(mode) {
-            case QRMode.MODE_NUMBER     : return 10;
-            case QRMode.MODE_ALPHA_NUM  : return 9;
-            case QRMode.MODE_8BIT_BYTE  : return 8;
-            case QRMode.MODE_KANJI      : return 8;
-            default :
-                throw new Error("mode:" + mode);
-            }
-
-        } else if (type < 27) {
-
-            // 10 - 26
-
-            switch(mode) {
-            case QRMode.MODE_NUMBER     : return 12;
-            case QRMode.MODE_ALPHA_NUM  : return 11;
-            case QRMode.MODE_8BIT_BYTE  : return 16;
-            case QRMode.MODE_KANJI      : return 10;
-            default :
-                throw new Error("mode:" + mode);
-            }
-
-        } else if (type < 41) {
-
-            // 27 - 40
-
-            switch(mode) {
-            case QRMode.MODE_NUMBER     : return 14;
-            case QRMode.MODE_ALPHA_NUM  : return 13;
-            case QRMode.MODE_8BIT_BYTE  : return 16;
-            case QRMode.MODE_KANJI      : return 12;
-            default :
-                throw new Error("mode:" + mode);
-            }
-
-        } else {
-            throw new Error("type:" + type);
-        }
-    },
-
-    getLostPoint : function(qrCode) {
-        
-        var moduleCount = qrCode.getModuleCount();
-        var lostPoint = 0;
-        var row = 0; 
-        var col = 0;
-
-        
-        // LEVEL1
-        
-        for (row = 0; row < moduleCount; row++) {
-
-            for (col = 0; col < moduleCount; col++) {
-
-                var sameCount = 0;
-                var dark = qrCode.isDark(row, col);
-
-                for (var r = -1; r <= 1; r++) {
-
-                    if (row + r < 0 || moduleCount <= row + r) {
-                        continue;
-                    }
-
-                    for (var c = -1; c <= 1; c++) {
-
-                        if (col + c < 0 || moduleCount <= col + c) {
-                            continue;
-                        }
-
-                        if (r === 0 && c === 0) {
-                            continue;
-                        }
-
-                        if (dark === qrCode.isDark(row + r, col + c) ) {
-                            sameCount++;
-                        }
-                    }
-                }
-
-                if (sameCount > 5) {
-                    lostPoint += (3 + sameCount - 5);
-                }
-            }
-        }
-
-        // LEVEL2
-
-        for (row = 0; row < moduleCount - 1; row++) {
-            for (col = 0; col < moduleCount - 1; col++) {
-                var count = 0;
-                if (qrCode.isDark(row,     col    ) ) count++;
-                if (qrCode.isDark(row + 1, col    ) ) count++;
-                if (qrCode.isDark(row,     col + 1) ) count++;
-                if (qrCode.isDark(row + 1, col + 1) ) count++;
-                if (count === 0 || count === 4) {
-                    lostPoint += 3;
-                }
-            }
-        }
-
-        // LEVEL3
-
-        for (row = 0; row < moduleCount; row++) {
-            for (col = 0; col < moduleCount - 6; col++) {
-                if (qrCode.isDark(row, col) && 
-                        !qrCode.isDark(row, col + 1) && 
-                         qrCode.isDark(row, col + 2) && 
-                         qrCode.isDark(row, col + 3) && 
-                         qrCode.isDark(row, col + 4) && 
-                        !qrCode.isDark(row, col + 5) && 
-                         qrCode.isDark(row, col + 6) ) {
-                    lostPoint += 40;
-                }
-            }
-        }
-
-        for (col = 0; col < moduleCount; col++) {
-            for (row = 0; row < moduleCount - 6; row++) {
-                if (qrCode.isDark(row, col) &&
-                        !qrCode.isDark(row + 1, col) &&
-                         qrCode.isDark(row + 2, col) &&
-                         qrCode.isDark(row + 3, col) &&
-                         qrCode.isDark(row + 4, col) &&
-                        !qrCode.isDark(row + 5, col) &&
-                         qrCode.isDark(row + 6, col) ) {
-                    lostPoint += 40;
-                }
-            }
-        }
-
-        // LEVEL4
-        
-        var darkCount = 0;
-
-        for (col = 0; col < moduleCount; col++) {
-            for (row = 0; row < moduleCount; row++) {
-                if (qrCode.isDark(row, col) ) {
-                    darkCount++;
-                }
-            }
-        }
-        
-        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
-        lostPoint += ratio * 10;
-
-        return lostPoint;       
-    }
-
-};
-
-module.exports = QRUtil;
-
-};
-defs["index"]=function(module,exports,require){//---------------------------------------------------------------------
-// QRCode for JavaScript
-//
-// Copyright (c) 2009 Kazuhiko Arase
-//
-// URL: http://www.d-project.com/
-//
-// Licensed under the MIT license:
-//   http://www.opensource.org/licenses/mit-license.php
-//
-// The word "QR Code" is registered trademark of 
-// DENSO WAVE INCORPORATED
-//   http://www.denso-wave.com/qrcode/faqpatent-e.html
-//
-//---------------------------------------------------------------------
-// Modified to work in node for this project (and some refactoring)
-//---------------------------------------------------------------------
-
-var QR8bitByte = require('./QR8bitByte');
-var QRUtil = require('./QRUtil');
-var QRPolynomial = require('./QRPolynomial');
-var QRRSBlock = require('./QRRSBlock');
-var QRBitBuffer = require('./QRBitBuffer');
-
-function QRCode(typeNumber, errorCorrectLevel) {
-	this.typeNumber = typeNumber;
-	this.errorCorrectLevel = errorCorrectLevel;
-	this.modules = null;
-	this.moduleCount = 0;
-	this.dataCache = null;
-	this.dataList = [];
-}
-
-QRCode.prototype = {
-	
-	addData : function(data) {
-		var newData = new QR8bitByte(data);
-		this.dataList.push(newData);
-		this.dataCache = null;
-	},
-	
-	isDark : function(row, col) {
-		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
-			throw new Error(row + "," + col);
-		}
-		return this.modules[row][col];
-	},
-
-	getModuleCount : function() {
-		return this.moduleCount;
-	},
-	
-	make : function() {
-		// Calculate automatically typeNumber if provided is < 1
-		if (this.typeNumber < 1 ){
-			var typeNumber = 1;
-			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
-				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
-
-				var buffer = new QRBitBuffer();
-				var totalDataCount = 0;
-				for (var i = 0; i < rsBlocks.length; i++) {
-					totalDataCount += rsBlocks[i].dataCount;
-				}
-
-				for (var x = 0; x < this.dataList.length; x++) {
-					var data = this.dataList[x];
-					buffer.put(data.mode, 4);
-					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
-					data.write(buffer);
-				}
-				if (buffer.getLengthInBits() <= totalDataCount * 8)
-					break;
-			}
-			this.typeNumber = typeNumber;
-		}
-		this.makeImpl(false, this.getBestMaskPattern() );
-	},
-	
-	makeImpl : function(test, maskPattern) {
-		
-		this.moduleCount = this.typeNumber * 4 + 17;
-		this.modules = new Array(this.moduleCount);
-		
-		for (var row = 0; row < this.moduleCount; row++) {
-			
-			this.modules[row] = new Array(this.moduleCount);
-			
-			for (var col = 0; col < this.moduleCount; col++) {
-				this.modules[row][col] = null;//(col + row) % 3;
-			}
-		}
-	
-		this.setupPositionProbePattern(0, 0);
-		this.setupPositionProbePattern(this.moduleCount - 7, 0);
-		this.setupPositionProbePattern(0, this.moduleCount - 7);
-		this.setupPositionAdjustPattern();
-		this.setupTimingPattern();
-		this.setupTypeInfo(test, maskPattern);
-		
-		if (this.typeNumber >= 7) {
-			this.setupTypeNumber(test);
-		}
-	
-		if (this.dataCache === null) {
-			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
-		}
-	
-		this.mapData(this.dataCache, maskPattern);
-	},
-
-	setupPositionProbePattern : function(row, col)  {
-		
-		for (var r = -1; r <= 7; r++) {
-			
-			if (row + r <= -1 || this.moduleCount <= row + r) continue;
-			
-			for (var c = -1; c <= 7; c++) {
-				
-				if (col + c <= -1 || this.moduleCount <= col + c) continue;
-				
-				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
-                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
-                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
-					this.modules[row + r][col + c] = true;
-				} else {
-					this.modules[row + r][col + c] = false;
-				}
-			}		
-		}		
-	},
-	
-	getBestMaskPattern : function() {
-	
-		var minLostPoint = 0;
-		var pattern = 0;
-	
-		for (var i = 0; i < 8; i++) {
-			
-			this.makeImpl(true, i);
-	
-			var lostPoint = QRUtil.getLostPoint(this);
-	
-			if (i === 0 || minLostPoint >  lostPoint) {
-				minLostPoint = lostPoint;
-				pattern = i;
-			}
-		}
-	
-		return pattern;
-	},
-	
-	createMovieClip : function(target_mc, instance_name, depth) {
-	
-		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
-		var cs = 1;
-	
-		this.make();
-
-		for (var row = 0; row < this.modules.length; row++) {
-			
-			var y = row * cs;
-			
-			for (var col = 0; col < this.modules[row].length; col++) {
-	
-				var x = col * cs;
-				var dark = this.modules[row][col];
-			
-				if (dark) {
-					qr_mc.beginFill(0, 100);
-					qr_mc.moveTo(x, y);
-					qr_mc.lineTo(x + cs, y);
-					qr_mc.lineTo(x + cs, y + cs);
-					qr_mc.lineTo(x, y + cs);
-					qr_mc.endFill();
-				}
-			}
-		}
-		
-		return qr_mc;
-	},
-
-	setupTimingPattern : function() {
-		
-		for (var r = 8; r < this.moduleCount - 8; r++) {
-			if (this.modules[r][6] !== null) {
-				continue;
-			}
-			this.modules[r][6] = (r % 2 === 0);
-		}
-	
-		for (var c = 8; c < this.moduleCount - 8; c++) {
-			if (this.modules[6][c] !== null) {
-				continue;
-			}
-			this.modules[6][c] = (c % 2 === 0);
-		}
-	},
-	
-	setupPositionAdjustPattern : function() {
-	
-		var pos = QRUtil.getPatternPosition(this.typeNumber);
-		
-		for (var i = 0; i < pos.length; i++) {
-		
-			for (var j = 0; j < pos.length; j++) {
-			
-				var row = pos[i];
-				var col = pos[j];
-				
-				if (this.modules[row][col] !== null) {
-					continue;
-				}
-				
-				for (var r = -2; r <= 2; r++) {
-				
-					for (var c = -2; c <= 2; c++) {
-					
-						if (Math.abs(r) === 2 || 
-                            Math.abs(c) === 2 ||
-                            (r === 0 && c === 0) ) {
-							this.modules[row + r][col + c] = true;
-						} else {
-							this.modules[row + r][col + c] = false;
-						}
-					}
-				}
-			}
-		}
-	},
-	
-	setupTypeNumber : function(test) {
-	
-		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
-        var mod;
-	
-		for (var i = 0; i < 18; i++) {
-			mod = (!test && ( (bits >> i) & 1) === 1);
-			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
-		}
-	
-		for (var x = 0; x < 18; x++) {
-			mod = (!test && ( (bits >> x) & 1) === 1);
-			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
-		}
-	},
-	
-	setupTypeInfo : function(test, maskPattern) {
-	
-		var data = (this.errorCorrectLevel << 3) | maskPattern;
-		var bits = QRUtil.getBCHTypeInfo(data);
-        var mod;
-	
-		// vertical		
-		for (var v = 0; v < 15; v++) {
-	
-			mod = (!test && ( (bits >> v) & 1) === 1);
-	
-			if (v < 6) {
-				this.modules[v][8] = mod;
-			} else if (v < 8) {
-				this.modules[v + 1][8] = mod;
-			} else {
-				this.modules[this.moduleCount - 15 + v][8] = mod;
-			}
-		}
-	
-		// horizontal
-		for (var h = 0; h < 15; h++) {
-	
-			mod = (!test && ( (bits >> h) & 1) === 1);
-			
-			if (h < 8) {
-				this.modules[8][this.moduleCount - h - 1] = mod;
-			} else if (h < 9) {
-				this.modules[8][15 - h - 1 + 1] = mod;
-			} else {
-				this.modules[8][15 - h - 1] = mod;
-			}
-		}
-	
-		// fixed module
-		this.modules[this.moduleCount - 8][8] = (!test);
-	
-	},
-	
-	mapData : function(data, maskPattern) {
-		
-		var inc = -1;
-		var row = this.moduleCount - 1;
-		var bitIndex = 7;
-		var byteIndex = 0;
-		
-		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
-	
-			if (col === 6) col--;
-	
-			while (true) {
-	
-				for (var c = 0; c < 2; c++) {
-					
-					if (this.modules[row][col - c] === null) {
-						
-						var dark = false;
-	
-						if (byteIndex < data.length) {
-							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
-						}
-	
-						var mask = QRUtil.getMask(maskPattern, row, col - c);
-	
-						if (mask) {
-							dark = !dark;
-						}
-						
-						this.modules[row][col - c] = dark;
-						bitIndex--;
-	
-						if (bitIndex === -1) {
-							byteIndex++;
-							bitIndex = 7;
-						}
-					}
-				}
-								
-				row += inc;
-	
-				if (row < 0 || this.moduleCount <= row) {
-					row -= inc;
-					inc = -inc;
-					break;
-				}
-			}
-		}
-		
-	}
-
-};
-
-QRCode.PAD0 = 0xEC;
-QRCode.PAD1 = 0x11;
-
-QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
-	
-	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
-	
-	var buffer = new QRBitBuffer();
-	
-	for (var i = 0; i < dataList.length; i++) {
-		var data = dataList[i];
-		buffer.put(data.mode, 4);
-		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
-		data.write(buffer);
-	}
-
-	// calc num max data.
-	var totalDataCount = 0;
-	for (var x = 0; x < rsBlocks.length; x++) {
-		totalDataCount += rsBlocks[x].dataCount;
-	}
-
-	if (buffer.getLengthInBits() > totalDataCount * 8) {
-		throw new Error("code length overflow. (" + 
-            buffer.getLengthInBits() + 
-            ">" +  
-            totalDataCount * 8 + 
-            ")");
-	}
-
-	// end code
-	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
-		buffer.put(0, 4);
-	}
-
-	// padding
-	while (buffer.getLengthInBits() % 8 !== 0) {
-		buffer.putBit(false);
-	}
-
-	// padding
-	while (true) {
-		
-		if (buffer.getLengthInBits() >= totalDataCount * 8) {
-			break;
-		}
-		buffer.put(QRCode.PAD0, 8);
-		
-		if (buffer.getLengthInBits() >= totalDataCount * 8) {
-			break;
-		}
-		buffer.put(QRCode.PAD1, 8);
-	}
-
-	return QRCode.createBytes(buffer, rsBlocks);
-};
-
-QRCode.createBytes = function(buffer, rsBlocks) {
-
-	var offset = 0;
-	
-	var maxDcCount = 0;
-	var maxEcCount = 0;
-	
-	var dcdata = new Array(rsBlocks.length);
-	var ecdata = new Array(rsBlocks.length);
-	
-	for (var r = 0; r < rsBlocks.length; r++) {
-
-		var dcCount = rsBlocks[r].dataCount;
-		var ecCount = rsBlocks[r].totalCount - dcCount;
-
-		maxDcCount = Math.max(maxDcCount, dcCount);
-		maxEcCount = Math.max(maxEcCount, ecCount);
-		
-		dcdata[r] = new Array(dcCount);
-		
-		for (var i = 0; i < dcdata[r].length; i++) {
-			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
-		}
-		offset += dcCount;
-		
-		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
-		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
-
-		var modPoly = rawPoly.mod(rsPoly);
-		ecdata[r] = new Array(rsPoly.getLength() - 1);
-		for (var x = 0; x < ecdata[r].length; x++) {
-            var modIndex = x + modPoly.getLength() - ecdata[r].length;
-			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
-		}
-
-	}
-	
-	var totalCodeCount = 0;
-	for (var y = 0; y < rsBlocks.length; y++) {
-		totalCodeCount += rsBlocks[y].totalCount;
-	}
-
-	var data = new Array(totalCodeCount);
-	var index = 0;
-
-	for (var z = 0; z < maxDcCount; z++) {
-		for (var s = 0; s < rsBlocks.length; s++) {
-			if (z < dcdata[s].length) {
-				data[index++] = dcdata[s][z];
-			}
-		}
-	}
-
-	for (var xx = 0; xx < maxEcCount; xx++) {
-		for (var t = 0; t < rsBlocks.length; t++) {
-			if (xx < ecdata[t].length) {
-				data[index++] = ecdata[t][xx];
-			}
-		}
-	}
-
-	return data;
-
-};
-
-module.exports = QRCode;
-
-};
-var QRCode=req("index"),EC=req("QRErrorCorrectLevel");
-window.qrcode=function(type,ecl){var data=[],q=null;var o={addData:function(d){data.push(d)},
-make:function(){for(var t=Math.max(1,type);t<=40;t++){try{var c=new QRCode(t,EC[ecl]);data.forEach(function(d){c.addData(d)});c.make();q=c;return}catch(e){}}throw new Error("overflow")},
-getModuleCount:function(){return q.getModuleCount()},isDark:function(r,c){return q.isDark(r,c)},
-createDataURL:function(cell,margin){var n=q.getModuleCount(),s=(n+margin*2)*cell,cv=document.createElement("canvas");cv.width=cv.height=s;var x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,s,s);x.fillStyle="#000";
-for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))x.fillRect((c+margin)*cell,(r+margin)*cell,cell,cell);return cv.toDataURL("image/png")}};return o}})();</script><script>const LOGO_D='M1984 2774l10-20l77-223l54-134l120-261l144-258l153-233l181-236l94-109l125-133l219-205l239-192l129-92l141-92l272-154l264-124l153-61l156-55l160-48l161-42l297-57l245-30l163-13l222-2l148 3l184 14l259 31l281 55l276 77l258 92l251 110l137 69l146 81l213 134l137 97l133 102l225 196l127 125l132 142l186 230l169 243l88 145l92 168l83 172l57 132l130 353l19 4l462 0l18 4l15 10l9 15l2 15l-6 20l-11 10l-42 8l-4859 0l-38-72l6-8l11-2l3279-1l3-4l-1-10l-79-165l-86-155l-130-198l-123-157l-133-148l-188-180l-150-122l-160-113l-172-104l-179-92l-185-79l-226-76l-208-52l-194-34l-238-24l-171-4l-199 7l-230 27l-210 42l-177 48l-207 72l-202 89l-148 77l-191 118l-138 97l-136 109l-117 106l-133 136l-179 216l-143 202l-130 225l-113 241l-57 4l-53-5l1-20l61-141l107-211l123-202l156-216l145-171l149-150l164-146l186-140l196-125l207-109l174-77l238-84l210-56l214-41l180-21l244-14l230 9l209 21l251 47l194 51l199 68l225 96l173 91l178 109l170 121l192 160l144 140l158 178l113 150l141 216l93 170l92 199l25 5l838 0l18-5l-1-15l-90-249l-58-138l-76-161l-72-138l-78-134l-84-131l-89-128l-171-220l-88-100l-139-145l-96-92l-132-116l-206-163l-218-147l-151-90l-137-75l-139-68l-142-62l-145-57l-147-51l-274-77l-273-56l-307-36l-157-10l-124-3l-207 2l-143 10l-227 25l-284 53l-270 71l-244 82l-120 48l-176 79l-264 139l-133 81l-129 86l-126 92l-133 106l-117 100l-119 112l-96 98l-113 125l-126 153l-79 105l-76 108l-97 152l-73 125l-90 171l-61 129l-72 174l-78 222l-16 73l-12 19l-12 6l-29 3l-579 0l-21-7l-16-15l-4-23l8-20l19-13l30-5zM7687 5980l-3891 0l-6 3l9 13l81 71l109 89l205 145l32 27l214 121l101 49l154 65l128 46l153 46l233 54l237 34l119 10l166 5l273-15l137-16l143-24l138-31l130-36l129-42l127-48l220-101l137-73l99-60l99-66l133-99l127-106zM2546 5981l121 176l155 198l156 172l185 182l162 140l201 154l204 135l207 120l215 106l193 82l228 82l222 63l213 47l240 39l168 18l300 14l269-9l237-24l233-37l227-51l198-57l233-83l227-97l220-112l204-120l193-131l183-141l171-150l155-151l165-183l143-179l135-194l-3-9l-1055 0l-198 182l-123 99l-85 62l-270 171l-156 80l-129 58l-133 52l-135 45l-137 39l-164 38l-157 28l-183 21l-140 10l-114 1l-151-4l-114-9l-172-21l-146-25l-126-28l-143-40l-140-46l-138-53l-135-59l-132-68l-139-79l-135-87l-192-144l-121-104l-127-119zM2412 5980l-957-1l-26-11l-8-14l-1-19l13-25l30-9l8481 0l27 1l13 6l12 13l4 22l-10 24l-24 12l-919 1l-138 203l-134 177l-155 181l-177 183l-193 172l-212 166l-200 138l-217 128l-238 122l-216 93l-221 80l-227 66l-233 53l-220 38l-269 26l-239 10l-245-6l-253-22l-278-45l-174-37l-247-68l-213-74l-209-86l-260-128l-189-108l-222-146l-193-147l-205-177l-188-187l-163-183l-157-204zM1863 4787l50 51l75 58l100 54l80 31l82 23l126 22l125 10l117 1l116-7l117-16l156-32l122-34l148-51l114-49l112-54l108-61l148-93l121-87l117-92l112-98l122-117l115-123l107-130l86-117l72-111l63-118l59-142l39-124l20-96l8-98l-7-79l-11-36l-17-33l-22-30l-42-43l-48-36l-54-28l-53-20l-71-16l-72-7l-62 0l-141 19l-150 40l-88 33l-96 43l-154 83l-110 70l-105 77l-100 79l-127 113l-230 231l-500 548l-167 173l-121 114l-127 109l-133 103l-117 79zM1823 4735l102-67l119-87l114-93l125-115l120-120l124-135l488-564l222-238l141-135l125-107l137-106l124-85l176-100l152-66l135-39l141-17l58 3l97 15l58 17l53 22l49 28l45 34l34 34l40 55l30 62l25 81l16 93l11 114l-1 78l-9 106l-12 74l-22 94l-41 122l-44 106l-112 224l-77 128l-67 100l-85 111l-68 79l-109 114l-88 84l-187 158l-156 112l-190 105l-236 109l-145 55l-118 39l-138 35l-105 20l-80 11l-146 10l-168-10l-123-22l-120-36l-109-48l-99-59l-91-71l-82-82l-94-123l-124 61l-120 52l-124 43l-99 28l-99 23l-129 21l-112 7l-85 0l-93-7l-109-19l-107-31l-68-29l-104-57l-64-47l-59-52l-54-58l-69-97l-54-101l-40-107l-28-112l-17-117l-4-118l10-141l24-134l30-109l51-137l56-125l73-130l84-123l94-116l99-106l139-128l8 2l-1 11l-185 187l-84 101l-60 83l-127 207l-33 68l-42 104l-61 187l-25 138l-11 94l-2 94l7 127l14 95l25 93l35 91l40 77l47 72l45 55l59 59l65 51l70 44l100 45l77 25l106 23l78 9l105 3l81-5l116-14l115-22l107-28l193-67l113-49l94-47l-1-13l-62-136l-39-132l-27-151l-10-149l9-165l15-107l42-165l43-132l52-123l74-153l110-184l66-99l90-117l355-434l78-108l83-130l15-13l15-5l13 4l12 14l23 75l5 88l-18 87l-28 56l-46 62l-365 428l-142 184l-124 181l-85 136l-56 104l-71 152l-52 174l-23 101l-7 57l0 153l9 84l30 120l51 114l45 71zM5883 4051l-81 71l-72 53l-110 66l-115 55l-120 44l-123 34l-126 26l-139 19l142 8l142-12l122-24l119-39l112-55l100-70l89-87l42-52zM5396 4140l87-15l94-25l87-37l64-40l143-122l91-97l36-47l36-60l3-21l-9-20l-21-22l-40-27l-44-17l-47-5l-48 8l-24 9l-68 41l-80 74l-97 128l-92 149l-44 83zM1600 5215l45 34l116 120l55 41l52 32l116 59l80 34l83 28l102 26l105 19l106 10l86 2l100-5l165-28l120-33l85-31l167-73l131-71l149-93l143-101l278-220l597-511l152-116l121-82l81-46l84-40l88-32l48-13l49-7l73-3l132 16l5-3l194-329l111-163l74-92l71-79l61-59l58-46l61-34l49-17l50-8l37 3l36 11l40 25l31 34l19 37l12 41l5 42l0 64l-8 63l-41 147l-52 126l-82 155l-154 255l-46 57l-59 59l-98 77l-71 44l-113 55l-94 35l-96 27l-98 19l-129 16l-271 5l-132 11l-173 36l-85 26l-93 37l-149 75l-180 114l-146 109l-351 280l-180 127l-151 88l-210 95l-75 26l-67 16l-106 17l-79 3l-161-8l-111-14l-166-35l-97-29l-92-38l-98-52l-86-57l-99-78l-41-45l-49-76l-35-86l-3-19zM7646 5327l13 14l48 28l69 26l35 8l70 3l35-5l70-21l87-50l87-80l88-113l45-74l-1-7l-73 91l-72 73l-83 62l-86 43l-98 27l-67 4l-69-6zM8008 3549l8 4l5 11l7 88l-20 297l-95 618l-53 200l-61 173l-57 130l-40 76l-52 85l-3 14l45 10l87 0l60-5l82-22l74-34l90-61l85-76l71-88l44-73l26-62l23-72l35-152l17-635l25-116l51-172l64-167l84-178l74-136l18-24l18-9l13 5l4 11l0 41l-42 301l-25 236l-40 582l-15 101l-22 100l-90 300l-98 250l-40 81l-53 87l-58 84l-67 84l-62 65l-62 51l-68 40l-75 27l-79 12l-52 0l-50-9l-49-17l-72-45l-160-148l-16-30l-4-41l18-45l89-121l46-71l22-47l22-60l16-61l15-84l12-175l23-175l57-261l71-242l125-358l28-71l13-18zM6625 4984l-53 0l-72-10l-63-23l-54-36l-44-50l-35-64l-21-62l-20-97l7 102l16 80l30 74l40 54l33 27l24 13l58 14l86-1zM6537 3131l12 25l2 83l-18 293l-130 844l-14 180l2 71l6 30l15 35l28 41l28 29l33 23l55 25l45 13l46 7l51-1l63-20l57-39l59-71l74-129l14-9l6 3l4 27l-28 126l-52 146l-66 139l-63 102l-72 87l-63 52l-67 34l-34 8l-49 4l-64-12l-80-41l-67-55l-64-77l-46-88l-20-67l-14-83l-4-111l12-157l38-228l48-267l77-337l62-206l139-394l20-32l8-4zM9131 5326l-63 0l-70-11l-62-23l-54-36l-44-49l-35-63l-21-63l-20-98l7 105l18 83l29 70l43 56l54 36l47 13l97 0l36-6zM9030 3471l11 7l7 20l2 73l-17 302l-131 847l-14 178l2 70l6 30l15 35l27 41l28 29l34 23l55 25l44 14l46 7l52-1l49-14l59-35l32-30l32-41l80-137l11-10l12 2l3 25l-27 123l-48 136l-64 140l-72 117l-64 79l-71 59l-34 20l-47 19l-72 7l-72-17l-59-31l-61-46l-27-25l-48-58l-37-66l-31-92l-16-89l-4-100l9-134l21-146l64-358l72-325l68-233l91-262l55-151l15-22zM6946 5344l9 1l53-20l81-48l64-53l56-60l70-99l47-85l52-120l13-37l-4-10l-102 180l-105 141l-58 63l-62 59zM6397 5626l15-33l48-44l316-210l201-153l140-130l110-125l65-109l59-145l174-596l27-81l13-26l16-18l16-6l14 5l10 19l0 34l-33 210l-63 352l-64 307l-37 154l-26 81l-40 92l-53 86l-65 76l-69 64l-81 58l-64 31l-60 13l-213 7l-160 17l-110 28zM9460 4130l55 76l29 60l14 64l1 62l17-49l4-31l-3-32l-9-32l-40-64l-31-29zM9554 3823l16-36l7-35l-2-36l-8-35l-17-34l-22-33l-37-38l-34-26l-4 4l61 82l30 65l13 71zM9409 4640l-9-8l-17-48l-20-36l-54-61l-68-50l-107-52l-12-9l127-164l134-183l-30-55l-61-61l-52-36l-56-30l-54-22l-9-10l85-105l187-251l6-2l105 64l83 67l29 33l24 36l15 29l3 21l-12 66l-28 59l-61 85l-105 122l7 11l110 82l52 55l36 65l0 26l-8 45l-28 62l-43 66zM7151 3893l10-12l10-49l-1-47l-9-30l-21-42l-25-33l-38-37l-33-23l-4 2l64 80l31 63l13 51zM7001 4144l-7-9l-16-45l-17-32l-21-29l-38-39l-68-51l-114-54l-5-6l89-110l182-245l8-4l112 70l77 64l59 79l8 18l3 24l-8 42l-15 43l-48 79l-71 87zM6252 3243l-68-40l-41-17l-64-14l-45-3l-51 4l-54 12l-53 20l-62 31l-113 80l-121 117l-116 140l-72 101l-76 121l-10 6l25-56l68-128l76-124l56-80l64-81l56-61l62-56l79-57l55-28l59-20l66-10l60 3l58 15l62 30l54 42zM8299 3972l-3-145l20-206l36-173l52-148l57-102l44-54l33-31l34-25l55-28l60-17l35-3l-3 10l-99 86l-78 92l-66 101l-52 101l-40 100l-40 138l-25 129zM6649 653l-63 231l-10 4l-17-5l-2-16l77-283l14-2l19 9l105 281l10-8l59-214l11-10l19 4l-39 172l-33 113l-8 13l-14 1l-15-8zM2958 1678l11-17l13-2l221 198l-2 14l-15 14l-315-37l187 172l-2 12l-12 10l-8-1l-57-50l-165-155l17-19l23-1l262 31l20-4zM4568 830l83-27l35-23l11-22l3-29l-9-22l-14-17l-27-11l-29 0l-47 11l-45 20zM4576 858l36 115l-13 12l-10 2l-7-4l-90-279l1-14l125-41l44 0l18 5l28 20l10 13l13 31l2 33l-5 16l-31 45l2 7l99 85l7 13l-29 9l-112-95zM5834 635l83 4l30-4l16-8l13-12l12-24l1-27l-9-24l-17-18l-25-10l-83-7l-14 3l-5 4l-6 96zM5956 665l70 127l-14 6l-17 0l-74-126l-51-8l-34 1l-6 6l-7 109l-11 11l-18-2l-3-10l7-206l8-88l4-4l13-3l111 4l42 14l27 21l10 14l10 33l-3 35l-17 32zM6997 989l66 26l40 5l41-11l26-20l23-33l24-69l-4-57l-23-35l-37-24l-60-23zM7076 712l78 29l49 28l35 41l13 49l-9 68l-34 68l-39 36l-24 11l-34 7l-24-1l-52-14l-74-32l-1-7l109-277zM5607 565l-15 7l-13-3l-31-43l-38-15l-49 3l-24 10l-19 16l-18 36l-6 73l12 63l22 36l28 21l33 8l47-4l42-17l10-7l-6-74l-25-3l-54 3l-9-16l4-8l9-3l96-7l9 4l3 10l7 91l-8 20l-22 15l-41 18l-29 6l-61-4l-25-9l-31-22l-16-19l-17-35l-11-66l6-81l11-26l16-22l22-18l41-17l34-5l32 3l27 9l26 17l20 24zM7728 1384l-16-3l-10-11l12-25l57-92l-2-7l-144-93l-11 7l-70 110l-13-1l-13-10l7-17l144-234l14-12l20 11l-2 10l-58 95l-5 16l75 47l76 46l72-110l12 1l13 9l-1 8l-24 42zM3592 1183l-44 15l-35 31l-15 35l3 19l11 16l18 10l23 3l109-32l47-3l39 19l17 24l5 15l0 33l-11 27l-16 22l-50 39l-55 18l-18 1l-26-6l-23-16l-12-16l19-15l34 19l28 3l30-8l25-14l27-24l14-22l2-34l-13-20l-21-13l-30 1l-102 29l-44 2l-37-16l-14-17l-8-20l0-34l17-37l27-29l39-24l34-9l45 4l24 13l15 15l-7 15l-15 7l-29-20zM3869 1229l11-12l13-4l41 25l21 4l22-3l51-26l18-19l10-18l-1-35l-12-18l-15-9l-44-1l-96 19l-20 0l-41-13l-24-27l-7-37l6-27l37-44l34-22l26-9l39-4l27 6l37 27l5 8l-6 12l-18 6l-27-22l-24-8l-20 1l-29 10l-31 20l-18 21l-5 26l6 23l15 16l27 6l119-21l47 6l29 18l15 27l4 29l-7 29l-21 29l-23 20l-37 21l-36 11l-36 0l-25-6l-21-14zM4170 848l43 99l135-55l11 9l2 10l-18 12l-113 50l14 48l30 63l154-64l10 4l5 13l-105 52l-66 26l-18 2l-119-264l-2-14l8-9l171-75l13 12l2 8l-10 8zM6238 707l68 14l52 2l-35-147l-9 1zM6417 848l-21 2l-11-8l-22-84l-84-13l-58-7l-44 74l-17 1l-12-5l0-7l141-242l22-35l7-3l21 4l10 31zM3289 1629l90-81l-80-45l-59-24l-2 7l9 28zM3511 1578l-8 16l-14 7l-80-40l-95 83l-14 15l29 80l-8 14l-14 7l-7-8l-106-301l10-13l14-8zM8111 1347l-75 40l-64 42l92 72l27-75zM8060 1633l-14-3l-9-10l2-26l18-59l-61-54l-52-37l-77 40l-16-6l-7-7l1-5l282-165l15 7l10 14zM8377 1512l16 10l-1 15l-185 192l4 16l99 98l-2 13l-9 6l-84-75l-51-59zM8635 1773l15 15l-5 13l-203 174l4 16l89 107l-2 11l-11 5l-61-63l-63-80l222-191zM4895 577l24-5l5 6l67 290l-14 10l-12 1l-9-13l-62-278zM6446 7007l38-12l18 7l204 174l16 7l-57-227l13-13l34-3l85 323l-45 15l-225-189l-5 10l56 220l-16 10l-28 5l-47-156zM3375 6091l34 30l-43 291l14-2l155-164l22 12l15 19l-157 173l-76 72l-34-34l44-298l-168 174l-21-12l-16-21l220-234zM4783 7111l78 21l42-5l16-11l11-18l6-22l-2-20l-15-23l-20-15l-69-20l-14 0l-21 55zM4731 7280l-40-9l-5-5l-1-11l86-309l14-3l109 29l60 29l22 24l9 19l4 33l-4 26l-9 23l-14 19l-30 21l-27 8l-4 11l35 146l-21 1l-29-11l-41-146l-36-13l-40-6zM5843 7244l88-7l32-16l13-20l4-23l-4-22l-11-18l-18-13l-23-6l-55 0l-30 6l-3 57zM5781 7088l20-8l142-2l33 9l34 24l19 35l4 20l-3 39l-19 34l-37 30l82 132l-5 9l-44 2l-85-127l-58 0l-19 5l-1 6l3 121l-18 6l-27-2l-5-9zM6959 7164l47-16l41-27l22-36l4-40l-10-51l-33-61l-33-26l-43-9l-36 6l-49 21l38 112zM6928 7222l-11-13l-114-299l16-12l96-36l37-7l31 1l27 6l34 18l20 16l25 32l30 70l7 48l-2 28l-21 50l-37 39l-57 29zM5550 7284l-4-21l2-11l6-5l50 0l75 8l-3 119l-4 6l-32 27l-60 16l-64-4l-30-9l-30-16l-32-35l-14-29l-8-34l-3-44l4-44l20-68l12-18l29-28l18-10l40-11l58 1l53 19l20 17l15 21l12 37l2 14l-5 2l-37 0l-33-52l-17-11l-28-7l-34 1l-36 17l-18 22l-16 46l-4 74l7 45l24 37l24 16l47 10l45-7l18-9l7-72zM7276 6703l19-15l21-9l73 116l15-2l128-77l5-9l-67-116l18-16l24-9l11 11l159 277l-35 25l-10-3l-73-122l-12 1l-131 76l-6 9l6 13l66 117l-18 14l-22 9l-12-12zM4370 6898l-38-19l-4-50l-21-28l-37-22l-43-2l-15 7l-11 12l-6 15l1 16l16 30l76 76l22 39l4 38l-8 26l-16 22l-23 17l-26 8l-32 0l-42-11l-42-22l-28-24l-18-24l-13-32l-1-40l12-18l38 17l-1 32l5 19l20 27l23 17l25 11l31 5l21-6l16-16l7-22l-7-26l-87-93l-20-31l-7-28l3-27l12-23l28-26l25-9l35-3l32 7l42 19l26 20l22 27l13 29l3 32zM3783 6737l37 21l0 51l23 36l36 24l42 10l27-14l16-29l-14-35l-65-80l-20-35l-6-26l2-25l18-35l26-19l34-10l29 2l35 12l39 22l27 26l17 31l9 32l-3 32l-13 23l-4-1l-37-22l9-35l-3-12l-9-20l-20-22l-28-15l-25-7l-24 3l-19 16l-7 24l7 26l76 95l13 26l6 27l-5 33l-14 27l-22 20l-27 9l-41-2l-38-11l-32-17l-28-25l-23-32l-16-42l1-23zM4485 6988l139 56l-1 15l-10 21l-139-46l-22 40l-20 62l163 64l-6 23l-11 13l-205-76l-2-19l108-289l9-12l205 74l0 23l-7 12l-12 2l-136-51l-20 1zM6317 7243l-67-122l-10-5l-30 139l4 4zM6435 7357l-46 8l-50-78l-21-1l-119 18l-26 88l-24 7l-23-4l36-159l48-185l27-9l18 0l5 7l160 274zM7859 6574l-60-43l-61-33l12 66l25 71zM7787 6684l19 89l-34 26l-13-15l-84-326l-1-8l5-6l24-18l18 3l296 181l-4 11l-31 22l-78-43l-58 35zM3666 6613l40-145l-80 47l-46 35zM3650 6660l-112-87l-82 45l-37-28l7-10l296-177l13 1l25 18l2 18l-86 319l-7 17l-14-5l-26-19zM8083 6096l31-29l215 195l13-5l100-107l8-4l6 3l18 21l-121 133l-22 23l-6 0l-233-213zM7868 6300l11-16l22-17l10 7l191 211l126-107l15 10l8 14l-88 87l-71 57zM5103 7022l44 10l-1 22l-58 304l-26 4l-21-9l-3-8l35-196zM5295 6401l-33 0l-98-139l-4 135l-14 7l-14-3l-4-7l-2-34l2-162l24-6l13 7l92 131l6-11l1-117l11-10l20 5l3 14zM4795 6339l26-3l15 25l16 10l31 3l25-8l8-15l-6-18l-12-9l-61-22l-20-12l-17-25l-2-27l8-19l16-15l39-14l49 5l34 26l9 33l-12 6l-19-3l-16-26l-22-9l-33 3l-10 9l-6 12l4 13l11 10l68 25l27 21l9 17l1 20l-5 20l-13 16l-48 18l-45-4l-21-10l-20-16l-10-18zM5602 6400l-3-7l1-197l27-6l107 3l8 17l-9 11l-92 3l-5 26l4 26l82 6l4 14l-3 11l-8 3l-74 4l-5 26l2 24l6 6l90 3l9 12l-3 14l-6 4l-45 2zM6194 6224l-27-2l-14 7l-13 45l0 42l5 35l12 18l14 4l26-5l14-38l0-69l-7-22zM6248 6298l-5 61l-23 34l-37 15l-28-3l-19-9l-23-27l-11-48l0-49l14-53l15-17l29-11l30-1l28 10l18 20l8 18zM5536 6261l-11 6l-18-2l-28-37l-23-7l-31 8l-13 12l-7 17l-1 76l11 23l10 10l18 6l28-1l14-10l17-29l17-5l15 6l2 7l-6 22l-22 27l-34 14l-42 0l-32-13l-23-25l-14-41l1-61l11-31l33-32l45-13l41 9l22 15l10 14zM5934 6257l-26 1l-6-14l11-27l26-21l21-6l28 0l28 8l16 13l14 37l-8 28l-19 30l-51 53l-6 14l84 0l9 13l-2 13l-7 4l-106 1l-31-4l-5-13l6-12l80-87l17-29l1-13l-8-15l-24-10l-25 6zM6318 6250l-6-14l3-14l78-30l10 7l1 192l-8 11l-22 0l-7-10l-1-139l-4-15zM6563 6239l-44 10l-4-1l-4-10l3-17l16-7l58-20l8-2l5 6l2 158l-4 44l-8 3l-22-2l-4-12zM5050 6400l-24 3l-9-4l-3-9l0-181l2-12l13-6l18 3l4 8zM6833 6331l-14-2l-16-10l-10-18l-2-13l13-29l29-11l14 2l17 11l10 17l2 13l-14 29zM4652 6288l-2 14l-10 17l-16 10l-14 2l-29-12l-14-28l2-13l11-17l17-11l14-3l12 2l16 10zM2196 4821l21-6l156-10l142-19l167-34l164-47l160-57l182-80l176-92l134-80l139-95l178-136l149-130l123-117l117-123l131-149l163-208l124-176l11-5l-1 11l-97 159l-143 210l-155 200l-134 156l-149 154l-154 141l-162 129l-172 117l-167 95l-166 76l-172 61l-119 31l-138 26l-160 16l-182 0z',LOGO_W=10000,LOGO_H=7816,LP=new Path2D(LOGO_D);
-</script><script>/* ===== common: utils + encrypted vault + merge ===== */
-const $=s=>document.querySelector(s),enc=new TextEncoder(),dec=new TextDecoder(),sub=crypto.subtle;
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rb=n=>crypto.getRandomValues(new Uint8Array(n)),A='abcdefghjkmnpqrstuvwxyz23456789',rnd=n=>Array.from(rb(n),x=>A[x%31]).join('');
-const B=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)},U=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const fa2en=s=>s.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-function okNid(c){if(!/^\d{10}$/.test(c)||/^(\d)\1{9}$/.test(c))return false;let s=0;for(let i=0;i<9;i++)s+=c[i]*(10-i);const r=s%11;return r<2?+c[9]===r:+c[9]===11-r}
-async function hsig(secret,id){const k=await sub.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
- return[...new Uint8Array(await sub.sign('HMAC',k,enc.encode(id)))].slice(0,6).map(b=>b.toString(16).padStart(2,'0')).join('')}
-const ITER=200000,RSA={name:'RSA-OAEP',hash:'SHA-256'};
-async function kek(pw,salt,it){const m=await sub.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);return sub.deriveKey({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-async function wrapK(pub,K){return B(new Uint8Array(await sub.encrypt({name:'RSA-OAEP'},await sub.importKey('spki',U(pub),RSA,false,['encrypt']),K)))}
-async function mkUser(pw,K,it){const kp=await sub.generateKey({...RSA,modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},true,['encrypt','decrypt']);
- const pub=B(new Uint8Array(await sub.exportKey('spki',kp.publicKey))),priv=new Uint8Array(await sub.exportKey('pkcs8',kp.privateKey)),s=rb(16),pi=rb(12);
- return{pub,s:B(s),pi:B(pi),pk:B(new Uint8Array(await sub.encrypt({name:'AES-GCM',iv:pi},await kek(pw,s,it),priv))),wk:await wrapK(pub,K)}}
-const dk=(K,u)=>sub.importKey('raw',K,'AES-GCM',false,[u]);
-async function sealV(S){const iv=rb(12);S.v.iv=B(iv);S.v.d=B(new Uint8Array(await sub.encrypt({name:'AES-GCM',iv},await dk(S.K,'encrypt'),enc.encode(JSON.stringify(S.db)))));return JSON.stringify(S.v)}
-async function decWith(K,v){return JSON.parse(dec.decode(await sub.decrypt({name:'AES-GCM',iv:U(v.iv)},await dk(K,'decrypt'),U(v.d))))}
-async function openV(txt,name,pw){let v;try{v=JSON.parse(txt)}catch(e){throw new Error('فایل نامعتبر است')}
- if(v.v!==1||!v.users)throw new Error('این فایل دیتابیس رمزگذاری‌شده نیست');
- try{const u=v.users[name];if(!u)throw 0;const priv=new Uint8Array(await sub.decrypt({name:'AES-GCM',iv:U(u.pi)},await kek(pw,U(u.s),v.it),U(u.pk)));
-  const K=new Uint8Array(await sub.decrypt({name:'RSA-OAEP'},await sub.importKey('pkcs8',priv,RSA,false,['decrypt']),U(u.wk)));
-  return{K,db:await decWith(K,v),v,name,priv}}catch(e){throw new Error('نام کاربری یا رمز اشتباه است')}}
-function norm(d){const t=(d.tickets||[]).filter(t=>t&&/^[a-z0-9]{4,40}$/i.test(t.id)&&/^[a-f0-9]{4,64}$/i.test(t.sig)).map(t=>({id:t.id,fn:String(t.fn||''),ln:String(t.ln||''),nid:String(t.nid||''),sig:t.sig,used:t.used?1:0,at:+t.at||0,by:t.by||'',ts:+t.ts||0,usedBy:t.usedBy||''}));
- return{secret:String(d.secret||rnd(32)),ev:d.ev||{title:String(d.title||''),date:'',time:''},evT:d.evT||0,tickets:t,del:d.del||[],log:d.log||[],acl:d.acl||{},aclT:d.aclT||0,gh:d.gh||null,ghT:d.ghT||0}}
-async function newVault(name,pw,db){const K=rb(32),v={v:1,it:ITER,uT:Date.now(),users:{}};v.users[name]=await mkUser(pw,K,ITER);db.acl={[name]:{admin:1}};db.aclT=Date.now();return{K,db,v,name,pw}}
-function merge(a,b){if(a.secret!==b.secret)throw new Error('دیتابیس متفاوت است (کلید رمز یکسان نیست)');
- const del=[...new Set([...(a.del||[]),...(b.del||[])])],ds=new Set(del),m=new Map();
- for(const t of [...b.tickets,...a.tickets]){if(ds.has(t.id))continue;const o=m.get(t.id);if(!o)m.set(t.id,{...t});else{if(t.used&&!o.used)o.usedBy=t.usedBy;o.used=o.used||t.used?1:0;o.at=Math.max(o.at||0,t.at||0)}}
- const lk=new Map();for(const l of [...(b.log||[]),...(a.log||[])])lk.set(l.t+'|'+l.u+'|'+l.a+'|'+l.d,l);
- const pk=k=>(a[k+'T']||0)>=(b[k+'T']||0)?a:b;
- return{secret:a.secret,tickets:[...m.values()],del,log:[...lk.values()].sort((x,y)=>x.t<y.t?-1:x.t>y.t?1:0).slice(-20000),ev:pk('ev').ev,evT:Math.max(a.evT||0,b.evT||0),acl:pk('acl').acl,aclT:Math.max(a.aclT||0,b.aclT||0),gh:pk('gh').gh,ghT:Math.max(a.ghT||0,b.ghT||0)}}
-</script><script>/* ===== ticket drawing + PDF writers ===== */
-const CV=document.createElement('canvas');CV.width=1200;CV.height=540;const X=CV.getContext('2d',{willReadFrequently:true});
-function logoAt(x,L,T,w,col){const s=w/LOGO_W;x.save();x.translate(L,T);x.scale(s,s);x.fillStyle=col;x.fill(LP,'evenodd');x.restore()}
-async function draw(db,t){const x=X,ev=db.ev||{};x.fillStyle='#fff';x.fillRect(0,0,1200,540);x.strokeStyle='#1e3a8a';x.lineWidth=8;x.setLineDash([24,12]);x.strokeRect(14,14,1172,512);x.setLineDash([]);
- const q=qrcode(0,'M');q.addData(t.id+'.'+t.sig);q.make();const n=q.getModuleCount(),cell=Math.floor(300/(n+4)),o=Math.round((300-(n+4)*cell)/2);
- x.fillStyle='#000';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect(40+o+(c+2)*cell,120+o+(r+2)*cell,cell,cell);
- logoAt(x,768,(540-384*LOGO_H/LOGO_W)/2,384,'#000');
- x.direction='rtl';x.textAlign='center';x.fillStyle='#111';const cx=575;
- x.font='bold 42px Tahoma,sans-serif';x.fillText(ev.title||'',cx,105,430);x.font='bold 54px Tahoma,sans-serif';x.fillText(t.fn+' '+t.ln,cx,185,430);
- x.font='bold 36px Tahoma,sans-serif';x.fillText('کد ملی: '+t.nid,cx,250,430);x.font='34px Tahoma,sans-serif';
- if(ev.date)x.fillText('تاریخ: '+ev.date,cx,318,430);if(ev.time)x.fillText('ساعت: '+ev.time,cx,372,430);
- x.font='28px Tahoma,sans-serif';x.fillStyle='#444';x.fillText('شماره: '+t.id.toUpperCase(),cx,452,430);
- return new Uint8Array(await(await new Promise(r=>CV.toBlob(r,'image/jpeg',.92))).arrayBuffer())}
-function pdfDoc(pages,PW,PH){ // pages:[[{b,x,y,w,h}]]; images are 1200x540 JPEGs
- const e=new TextEncoder(),P=[],off=[];let L=0;const add=d=>{const b=typeof d==='string'?e.encode(d):d;P.push(b);L+=b.length};
- const imgs=pages.flat(),N=imgs.length,np=pages.length,obj=(n,d)=>{off[n]=L;add(n+' 0 obj\n'+d+'\nendobj\n')};add('%PDF-1.4\n');
- obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,'<</Type/Pages/Count '+np+'/Kids['+pages.map((_,i)=>(3+N+2*i)+' 0 R').join(' ')+']>>');
- imgs.forEach((m,i)=>{off[3+i]=L;add(`${3+i} 0 obj\n<</Type/XObject/Subtype/Image/Width 1200/Height 540/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${m.b.length}>>\nstream\n`);add(m.b);add('\nendstream\nendobj\n')});
- let k=0;pages.forEach((pg,i)=>{const p=3+N+2*i,ids=pg.map(()=>3+k++),cs=pg.map((m,j)=>`q ${m.w} 0 0 ${m.h} ${m.x} ${m.y} cm /I${j} Do Q`).join(' ');
-  obj(p,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PW} ${PH}]/Resources<</XObject<<${ids.map((n,j)=>`/I${j} ${n} 0 R`).join('')}>>>>/Contents ${p+1} 0 R>>`);obj(p+1,`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`)});
- const T=3+N+2*np,xr=L;add(`xref\n0 ${T}\n0000000000 65535 f \n`+off.slice(1,T).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${T}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);return new Blob(P,{type:'application/pdf'})}
-const TW=432,TH=194.4;
-const pdfOne=js=>pdfDoc(js.map(b=>[{b,x:0,y:0,w:TW,h:TH}]),TW,TH);
-function pdfA4(js){const PW=595.28,PH=841.89,per=4,gap=12,top=(PH-(per*TH+(per-1)*gap))/2,pg=[];
- for(let i=0;i<js.length;i+=per)pg.push(js.slice(i,i+per).map((b,r)=>({b,x:(PW-TW)/2,y:+(PH-top-(r+1)*TH-r*gap).toFixed(2),w:TW,h:TH})));return pdfDoc(pg,PW,PH)}
-function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
-</script><script>const MODE='admin';
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>برنامه مادر — کنترل بلیت</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#047857">
+<script src="core.js"></script>
+<script src="jsQR.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Vazirmatn,sans-serif;background:#f3f4f6;color:#111}
+header{background:#047857;color:#fff;padding:10px;display:flex;gap:8px;align-items:center}
+header b{flex:1}#st{font-size:12px;background:#ffffff26;border-radius:12px;padding:4px 9px;max-width:42vw;text-align:center}
+button,.btn{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:9px 12px;font:inherit;cursor:pointer}
+button.g{background:#6b7280}button.r{background:#dc2626}header button{padding:6px 10px;background:#ffffff26}
+main{padding:10px;max-width:760px;margin:auto}section,details{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:bold}
+input,select,textarea{width:100%;padding:9px;margin:4px 0;border:1px solid #ccc;border-radius:8px;font:inherit;background:#fff}
+textarea{min-height:80px;direction:ltr;font-size:12px}input.l{direction:ltr}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.stats{display:flex;gap:8px;text-align:center}
+.stats div{flex:1;background:#eef2ff;border-radius:10px;padding:8px}.stats b{display:block;font-size:24px}
+.t{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #eee}
+.t.u span{text-decoration:line-through;color:#999}video{width:100%;border-radius:10px;background:#000;max-height:50vh}
+#res{padding:14px;border-radius:10px;margin-top:8px;font-size:18px;text-align:center;display:none}
+.ok{background:#bbf7d0}.dup{background:#fde68a}.bad{background:#fecaca}
+.msg{margin:8px 0;font-size:14px;color:#b91c1c;min-height:18px}.hint{font-size:13px;color:#555}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111d;color:#fff;padding:10px 16px;border-radius:20px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%;text-align:center;z-index:9}
+#dlg{display:none;position:fixed;inset:0;background:#0009;z-index:20;align-items:center;justify-content:center;padding:20px}#dlg .bx{background:#fff;border-radius:14px;padding:16px;max-width:420px;width:100%}#dlg p{white-space:pre-line;margin:0 0 12px}
+</style></head><body>
+<header><b>🏛 برنامه مادر — کنترل بلیت</b><span id="st"></span><button onclick="doSync()" title="همگام‌سازی">🔄</button><button onclick="doLock()" title="قفل">🔒</button></header>
+
+<main id="login" style="display:none">
+<section id="s-code"><h3 style="margin-top:0">اتصال با کد و رمز</h3>
+<div id="codebox"><label>کد اتصال:</label><textarea id="code" placeholder="TKT1...."></textarea></div>
+<input id="pw" type="password" placeholder="رمز عبور" onkeydown="if(event.key==='Enter')doLogin()">
+<label style="font-size:14px"><input id="rem" type="checkbox" checked style="width:auto"> مرا در این گوشی به خاطر بسپار</label>
+<div class="msg" id="msg"></div>
+<button style="width:100%" id="bgo" onclick="doLogin()">🔓 اتصال</button>
+<p style="text-align:center"><a href="#" id="chg" onclick="chgCode();return false" style="display:none;font-size:14px">وارد کردن کد جدید</a></p></section>
+
+<details id="s-setup"><summary>🔧 راه‌اندازی اولیه (فقط مالک، یک بار)</summary>
+<div id="st1"><p class="hint">اطلاعات مخزن خصوصی داده و توکن GitHub را وارد کنید.</p>
+<input id="su" class="l" placeholder="نام کاربری GitHub (مثلاً chianasseri)">
+<input id="sr" class="l" placeholder="نام مخزن داده (مثلاً tickets-data)">
+<input id="stk" class="l" type="password" placeholder="توکن (github_pat_...)">
+<div class="msg" id="msg1"></div><button style="width:100%" id="bv" onclick="setupVerify()">✔ بررسی اتصال</button></div>
+<div id="st2" style="display:none"><p class="hint">اتصال برقرار شد ✔ حالا رمز عبور را تعیین کنید (همین رمز را به صادرکننده‌ها می‌دهید).</p>
+<input id="sp1" type="password" placeholder="رمز عبور (حداقل ۶ کاراکتر)">
+<input id="sp2" type="password" placeholder="تکرار رمز عبور">
+<input id="siu" class="l" placeholder="آدرس برنامه صادرکننده (مثلاً https://chianasseri.github.io/tickets-issuer-online/)">
+<div class="msg" id="msg2"></div><button style="width:100%" id="bf" onclick="setupFinish()">✅ ذخیره و ورود</button></div></details>
+</main>
+
+<main id="app" style="display:none">
+<section>
+<select id="evsel" onchange="selEvent(this.value)"></select>
+<video id="v" playsinline muted></video><canvas id="c" hidden></canvas>
+<div class="row" style="margin-top:8px"><button onclick="startCam()">📷 شروع اسکن</button><button class="g" onclick="stopCam()">⏹ توقف</button><button class="g" id="tb" onclick="torch()">💡 چراغ</button></div>
+<small id="dbg"></small><div id="res"></div></section>
+
+<section><div class="stats"><div>کل<b id="s1">0</b></div><div>وارد شده<b id="s2">0</b></div><div>باقی‌مانده<b id="s3">0</b></div></div>
+<input id="q" placeholder="جستجو…" oninput="render()"><div id="list"></div></section>
+
+<details id="settings"><summary>🔐 تنظیمات اتصال و کد صادرکننده‌ها</summary>
+<p class="hint" id="conn"></p>
+<p class="hint">برای دادن دسترسی به صادرکننده‌ها، یک رمز تعیین کنید و لینک ساخته‌شده را برایشان بفرستید (رمز را جدا بدهید).</p>
+<input id="giu" class="l" placeholder="آدرس برنامه صادرکننده (https://...)">
+<input id="gp1" type="password" placeholder="رمز عبور">
+<input id="gp2" type="password" placeholder="تکرار رمز عبور">
+<div class="msg" id="gmsg"></div>
+<button style="width:100%" onclick="genCode()">🔗 ساخت لینک و کد اتصال</button>
+<div id="gout" style="display:none"><label>لینک ورود صادرکننده‌ها:</label><textarea id="glink" readonly></textarea>
+<div class="row"><button onclick="copyEl('#glink')">📋 کپی لینک</button><button class="g" onclick="shareLink()">📤 ارسال لینک</button></div>
+<label>لینک ورود کنترل‌کننده‌های ورودی (برنامه مادر):</label><textarea id="gmlink" readonly></textarea><button class="g" onclick="copyEl('#gmlink')">📋 کپی لینک کنترل</button>
+<label>کد (اگر لینک کار نکرد):</label><textarea id="gcode" readonly></textarea><button class="g" onclick="copyEl('#gcode')">📋 کپی کد</button></div>
+<hr><button class="r" style="width:100%" onclick="doWipe()">🗑 خروج کامل و پاک‌کردن اطلاعات این گوشی</button></details>
+</main>
+<div id="dlg"><div class="bx"><p id="dm"></p><div class="row"><button id="dy">بله</button><button class="g" id="dn">خیر</button></div></div></div>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const {esc,nz,toFa}=TK;
+window.onerror=(m)=>{try{toast('خطا: '+m)}catch(e){}};
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>e.style.opacity=0,4000)}
+function ask(m){return new Promise(r=>{$('#dm').textContent=m;const d=$('#dlg');d.style.display='flex';const f=v=>{d.style.display='none';r(v)};$('#dy').onclick=()=>f(true);$('#dn').onclick=()=>f(false)})}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let active=TK.LS('tk-active');
+const cur=()=>{const e=active&&TK.S.data[active];return e&&!e.deleted?e:null};
+
+/* ---------- ورود ---------- */
+function hashCode(){const m=location.hash.match(/[#&]c=([^&]+)/);return m?decodeURIComponent(m[1]):''}
+function showLogin(){stopCam();$('#app').style.display='none';$('#login').style.display='block';
+ const hc=hashCode(),saved=TK.LS('tk-code');if(hc)$('#code').value=hc;
+ $('#codebox').style.display=(hc||saved)?'none':'block';$('#chg').style.display=(hc||saved)?'inline':'none';if(hc){$('#msg').style.color='#047857';$('#msg').textContent='✔ کد اتصال از لینک دریافت شد. رمز را وارد کنید.'};
+ if(!saved&&!hc)$('#s-setup').open=true}
+function chgCode(){$('#codebox').style.display='block';$('#chg').style.display='none';if(!$('#code').value)$('#code').focus()}
+async function doLogin(){const hc=hashCode(),code=($('#code').value.trim()||hc||TK.LS('tk-code')||''),pw=$('#pw').value,m=$('#msg');
+ if(!code)return m.textContent='کد اتصال را وارد کنید';if(!pw)return m.textContent='رمز عبور را وارد کنید';
+ m.style.color='#555';m.textContent='در حال بررسی…';$('#bgo').disabled=true;
+ try{await TK.connect(code,pw,$('#rem').checked);$('#pw').value='';m.textContent='';if(hc)history.replaceState(null,'',location.pathname);enterApp()}
+ catch(e){m.style.color='#b91c1c';m.textContent=e.message==='password'?'رمز عبور اشتباه است':'کد اتصال نامعتبر است (کامل کپی نشده؟)'}
+ $('#bgo').disabled=false}
+function doLock(){TK.lock();showLogin()}
+function doSync(){toast('در حال همگام‌سازی…');TK.sync()}
+async function doWipe(){if(!await ask('همه‌ی اطلاعات و اتصال این گوشی پاک شود؟ (اطلاعات آنلاین باقی می‌ماند)'))return;stopCam();TK.wipe();active=null;showLogin()}
+function enterApp(){$('#login').style.display='none';$('#app').style.display='block';TK.S.onChange=render;TK.S.onStatus=updStatus;
+ if(!cur()){const L=TK.events();active=L.length?L[L.length-1].eid:null;TK.LS('tk-active',active)}
+ $('#conn').textContent='متصل به مخزن: '+TK.S.creds.o+'/'+TK.S.creds.r;$('#giu').value=TK.LS('tk-issuer')||'';updStatus(TK.S.status,TK.S.msg);render();TK.start()}
+function updStatus(s,m){const n=TK.S.dirty.size,mp={ok:'🟢 همگام',syncing:'🟡 در حال ارسال…',offline:'🔴 آفلاین',auth:'⛔ '+m,error:'🟠 '+m,idle:'⏳'};
+ $('#st').textContent=(mp[s]||s)+(n&&s!=='ok'?' ('+n+' در انتظار)':'')}
+
+/* ---------- راه‌اندازی اولیه (مالک) ---------- */
+let tmp=null;
+function parseRepo(u,r){u=u.trim();r=r.trim();const m=r.match(/github\.com\/([^/]+)\/([^/?#\s]+)/);if(m)return{o:m[1],r:m[2].replace(/\.git$/,'')};
+ if(r.includes('/')){const p=r.split('/');return{o:p[0],r:p[1]}}return{o:u,r}}
+async function setupVerify(){const {o,r}=parseRepo($('#su').value,$('#sr').value),t=$('#stk').value.trim(),m=$('#msg1');
+ if(!o||!r||!t)return m.textContent='هر سه مورد را وارد کنید';m.style.color='#555';m.textContent='در حال بررسی…';$('#bv').disabled=true;
+ const v=await TK.verify({o,r,t});$('#bv').disabled=false;
+ if(!v.ok){m.style.color='#b91c1c';return m.textContent=v.why}
+ tmp={o,r,t};m.textContent='';$('#st1').style.display='none';$('#st2').style.display='block';$('#siu').value=TK.LS('tk-issuer')||''}
+function normUrl(u){u=u.trim();if(!u)return'';if(!/^https?:\/\//.test(u))u='https://'+u;return u.split('#')[0].replace(/index\.html$/,'').replace(/\/?$/,'/')}
+async function setupFinish(){const p1=$('#sp1').value,p2=$('#sp2').value,m=$('#msg2');m.style.color='#b91c1c';
+ if(p1.length<6)return m.textContent='رمز باید حداقل ۶ کاراکتر باشد';if(p1!==p2)return m.textContent='تکرار رمز یکسان نیست';
+ $('#bf').disabled=true;m.style.color='#555';m.textContent='در حال ساخت…';
+ const code=await TK.seal(tmp,p1);TK.adopt(tmp,true);TK.LS('tk-code',code);TK.LS('tk-issuer',normUrl($('#siu').value));tmp=null;
+ $('#bf').disabled=false;m.textContent='';$('#sp1').value=$('#sp2').value='';enterApp();$('#settings').open=true;toast('راه‌اندازی شد. رمز را نگه دارید؛ حالا لینک صادرکننده را بسازید')}
+
+/* ---------- ساخت لینک ---------- */
+async function genCode(){const p1=$('#gp1').value,p2=$('#gp2').value,m=$('#gmsg'),iu=normUrl($('#giu').value);m.style.color='#b91c1c';
+ if(!iu)return m.textContent='آدرس برنامه صادرکننده را وارد کنید';if(p1.length<6)return m.textContent='رمز باید حداقل ۶ کاراکتر باشد';if(p1!==p2)return m.textContent='تکرار رمز یکسان نیست';
+ const c=TK.S.creds;m.style.color='#555';m.textContent='در حال ساخت…';const code=await TK.seal({o:c.o,r:c.r,t:c.t},p1);
+ TK.LS('tk-issuer',iu);TK.LS('tk-code',code);m.textContent='';$('#glink').value=iu+'#c='+encodeURIComponent(code);$('#gmlink').value=location.origin+location.pathname+'#c='+encodeURIComponent(code);$('#gcode').value=code;$('#gout').style.display='block'}
+async function copyEl(s){const e=$(s);e.select();try{await navigator.clipboard.writeText(e.value);toast('کپی شد')}catch(x){document.execCommand('copy');toast('کپی شد')}}
+async function shareLink(){const l=$('#glink').value;try{if(navigator.share)await navigator.share({title:'ورود صادرکننده‌ی بلیت',text:l});else copyEl('#glink')}catch(e){}}
+
+/* ---------- رویداد و لیست ---------- */
+function selEvent(id){if(TK.S.data[id]){active=id;TK.LS('tk-active',id);render()}}
+function tog(id){const e=cur();if(!e)return;const t=e.tickets[id];if(t){TK.setUsed(e.eid,id,!t.used);render()}}
+function autoSel(){if(!cur()){const L=TK.events();active=L.length?L[L.length-1].eid:null;TK.LS('tk-active',active)}}
+function render(){if($('#app').style.display==='none')return;autoSel();const sel=$('#evsel'),L=TK.events(),e=cur();
+ sel.innerHTML=L.map(x=>`<option value="${esc(x.eid)}" ${e&&x.eid===e.eid?'selected':''}>${esc(x.title)}${x.date?' — '+esc(x.date):''}</option>`).join('')||'<option>— رویدادی وجود ندارد —</option>';sel.disabled=!L.length;
+ const q=nz($('#q').value.trim()),T=TK.tickets(e),u=T.filter(t=>t.used).length;
+ $('#s1').textContent=T.length;$('#s2').textContent=u;$('#s3').textContent=T.length-u;
+ $('#list').innerHTML=T.filter(t=>!q||nz(t.fn+' '+t.ln+t.nid).includes(q)).map(t=>
+ `<div class="t ${t.used?'u':''}"><span>${esc(t.fn)} ${esc(t.ln)} — ${esc(t.nid)}</span><button class="g" data-id="${esc(t.id)}">${t.used?'لغو ورود':'ثبت ورود'}</button></div>`).join('');updStatus(TK.S.status,TK.S.msg)}
+$('#list').onclick=e=>{const b=e.target.closest('button');if(b)tog(b.dataset.id)};
+
+/* --- scanner --- */
 let stream,det,on=false,last='',lt=0;const v=$('#v');
 function camErr(e){const n=(e&&e.name)||'';
  if(n==='NotAllowedError'||n==='PermissionDeniedError')return'اجازه‌ی دوربین داده نشده. در Chrome: منو ← Settings ← Site settings ← Camera، و در تنظیمات اندروید: Apps ← Chrome ← Permissions ← Camera را روی Allow بگذارید. ('+n+')';
@@ -1359,11 +153,11 @@ function camErr(e){const n=(e&&e.name)||'';
  if(n==='NotFoundError'||n==='OverconstrainedError')return'دوربین پیدا نشد. ('+n+')';
  if(n==='SecurityError')return'مرورگر دسترسی دوربین را در این حالت مسدود کرده است. ('+n+')';
  return'خطای دوربین: '+n+' '+((e&&e.message)||'')}
-async function startCam(){try{if(!db.tickets.length)return alert('اول «بارگذاری دیتابیس» را بزنید و فایل دیتابیس را انتخاب کنید');stopCam();det=null;try{if('BarcodeDetector'in window)det=new BarcodeDetector({formats:['qr_code']})}catch(e){}
- if(!det&&typeof jsQR!=='function')return alert('اسکنر در این گوشی موجود نیست: فایل jsQR.js را کنار index.html بگذارید');
+async function startCam(){try{if(!cur())return toast('اول یک رویداد انتخاب کنید (یا منتظر همگام‌سازی بمانید)');stopCam();det=null;try{if('BarcodeDetector'in window)det=new BarcodeDetector({formats:['qr_code']})}catch(e){}
+ if(!det&&typeof jsQR!=='function')return toast('اسکنر در این گوشی موجود نیست: فایل jsQR.js را کنار index.html بگذارید');
  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}});v.srcObject=stream;await v.play();
  try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
- on=true;$('#dbg').textContent='اسکنر داخلی: '+(det?'بله':'خیر')+' | jsQR: '+(typeof jsQR==='function'?'بله':'خیر')+' | تصویر: '+v.videoWidth+'x'+v.videoHeight;loop()}catch(e){alert(camErr(e))}}
+ on=true;$('#dbg').textContent='اسکنر داخلی: '+(det?'بله':'خیر')+' | jsQR: '+(typeof jsQR==='function'?'بله':'خیر')+' | تصویر: '+v.videoWidth+'x'+v.videoHeight;loop()}catch(e){toast(camErr(e))}}
 let tOn=false;function stopCam(){on=false;tOn=false;const b=$('#tb');if(b)b.textContent='💡 چراغ';if(stream)stream.getTracks().forEach(t=>t.stop());stream=null}
 async function findTorchCam(){const open=d=>navigator.mediaDevices.getUserMedia({video:d?{deviceId:{exact:d.deviceId},width:{ideal:1280},height:{ideal:720}}:{facingMode:'environment'}});
  const use=async s=>{stream=s;v.srcObject=s;await v.play();return s.getVideoTracks()[0]};
@@ -1371,8 +165,8 @@ async function findTorchCam(){const open=d=>navigator.mediaDevices.getUserMedia(
  if(stream)stream.getTracks().forEach(t=>t.stop());
  for(const d of ds){try{const s=await open(d),t=s.getVideoTracks()[0];if(t.getCapabilities&&t.getCapabilities().torch)return await use(s);s.getTracks().forEach(x=>x.stop())}catch(e){}}
  try{await use(await open())}catch(e){}return null}
-async function torch(){try{let t=stream&&stream.getVideoTracks()[0];if(!t)return alert('اول اسکن را شروع کنید');if(!(t.getCapabilities&&t.getCapabilities().torch)){t=await findTorchCam();if(!t)return alert('این گوشی/مرورگر کنترل چراغ را پشتیبانی نمی‌کند. چراغ‌قوه‌ی گوشی را از نوار بالای صفحه روشن کنید.')}
- tOn=!tOn;await t.applyConstraints({advanced:[{torch:tOn}]});$('#tb').textContent=tOn?'💡 خاموش':'💡 چراغ'}catch(e){tOn=false;alert('روشن‌کردن چراغ ممکن نشد')}}
+async function torch(){try{let t=stream&&stream.getVideoTracks()[0];if(!t)return toast('اول اسکن را شروع کنید');if(!(t.getCapabilities&&t.getCapabilities().torch)){t=await findTorchCam();if(!t)return toast('این گوشی/مرورگر کنترل چراغ را پشتیبانی نمی‌کند. چراغ‌قوه‌ی گوشی را از نوار بالای صفحه روشن کنید.')}
+ tOn=!tOn;await t.applyConstraints({advanced:[{torch:tOn}]});$('#tb').textContent=tOn?'💡 خاموش':'💡 چراغ'}catch(e){tOn=false;toast('روشن‌کردن چراغ ممکن نشد')}}
 async function loop(){if(!on)return;try{let t=null;
  if(det){try{const r=await det.detect(v);if(r[0])t=r[0].rawValue}catch(e){det=null}}
  if(!t&&typeof jsQR==='function'&&v.videoWidth){const c=$('#c'),x=c.getContext('2d',{willReadFrequently:true});const k=Math.min(1,640/v.videoWidth);c.width=v.videoWidth*k;c.height=v.videoHeight*k;x.drawImage(v,0,0,c.width,c.height);
@@ -1380,118 +174,19 @@ async function loop(){if(!on)return;try{let t=null;
  if(t){const n=Date.now();if(t===last&&n-lt<1500)lt=n;else{last=t;lt=n;await check(t)}}}catch(e){}
  requestAnimationFrame(loop)}
 
-/* ===== app ===== */
-const VK='vault-'+MODE;
-let S=null,db=null,ghSha=null,dirty=false,idle=null,busy=false,ghOk=false,fails=0,lockUntil=0,legacy=null,auto=false;
-const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
-const msg=(id,t)=>{$(id).textContent=t};const now=()=>new Date().toISOString();
-const can=p=>{const a=S&&db.acl[S.name];return !!(a&&(a.admin||a[p]))};
-function act(a,d){db.log.push({t:now(),u:S.name,a,d:d||''});if(db.log.length>20000)db.log.splice(0,db.log.length-20000)}
-async function persist(mark=true){LS.set(VK,await sealV(S));if(mark){dirty=true;kick()}}
-const sig=id=>hsig(db.secret,id);
-function refreshLogin(){const has=!!LS.get(VK);$('#lg-has').hidden=!has;$('#lg-none').hidden=has}
-function resetIdle(){clearTimeout(idle);idle=setTimeout(lock,(MODE==='checker'?60:10)*60000)}
-['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{if(S)resetIdle()},true));
-async function login(){const n=$('#un').value.trim(),p=$('#pw').value;if(Date.now()<lockUntil)return msg('#lmsg','⏳ چند بار اشتباه وارد کردید. کمی صبر کنید.');
- msg('#lmsg','در حال ورود…');try{const txt=LS.get(VK);if(!txt)throw new Error('دیتابیسی روی این دستگاه نیست');S=await openV(txt,n,p);S.pw=p;db=S.db;db.log=db.log||[];db.del=db.del||[];
-  const a=db.acl[S.name];if(!a)throw new Error('این کاربر دسترسی ندارد');
-  if(MODE==='admin'&&!a.admin||MODE==='checker'&&!(a.admin||a.scan)){S=null;db=null;throw new Error('این کاربر اجازه‌ی استفاده از این برنامه را ندارد')}
-  fails=0;$('#pw').value='';msg('#lmsg','');act('login','');await persist();enter()}
- catch(e){S=null;db=null;if(++fails>=5){lockUntil=Date.now()+30000;fails=0}msg('#lmsg','❌ '+e.message)}}
-function enter(){$('#login').hidden=true;$('#app').hidden=false;$('#lk').hidden=false;$('#who').textContent=S.name+(db.acl[S.name].admin?' 👑':'');
- const T={issue:'🎟 صدور',scan:'📷 کنترل',users:'👥 کاربران',log:'📋 فعالیت‌ها',sync:'☁️ همگام‌سازی'},L={issuer:['issue','sync'],checker:['scan','sync'],admin:['users','log','issue','sync']}[MODE];
- $('#tabs').innerHTML=L.map(k=>`<button data-tab="${k}">${T[k]}</button>`).join('');$('#auto').checked=auto=LS.get('auto-'+MODE)==='1';showTab(L[0]);resetIdle();kick()}
-function showTab(k){document.querySelectorAll('.tab').forEach(e=>e.hidden=e.id!=='t-'+k);document.querySelectorAll('#tabs button').forEach(b=>b.className=b.dataset.tab===k?'on':'');renderAll()}
-$('#tabs').onclick=e=>{const k=e.target.dataset.tab;if(k)showTab(k)};
-function lock(){if(typeof stopCam==='function')stopCam();S=null;db=null;ghSha=null;ghOk=false;$('#app').hidden=true;$('#login').hidden=false;$('#who').textContent='';$('#lk').hidden=true;clearTimeout(idle);refreshLogin()}
-function renderAll(){if(!S)return;const T=db.tickets,u=T.filter(t=>t.used).length;
- document.querySelectorAll('.s1').forEach(e=>e.textContent=T.length);document.querySelectorAll('.s2').forEach(e=>e.textContent=u);document.querySelectorAll('.s3').forEach(e=>e.textContent=T.length-u);
- $('#evbox').hidden=!can('event');$('#addbox').hidden=!can('add');$('#pdfbox').hidden=!can('print');$('#gdel').hidden=!(db.acl[S.name]||{}).admin;
- if(!$('#t-issue').hidden&&document.activeElement.id!=='evt'&&document.activeElement.id!=='evd'&&document.activeElement.id!=='evh'){$('#evt').value=db.ev.title||'';$('#evd').value=db.ev.date||'';$('#evh').value=db.ev.time||''}
- renderList();renderUsers();renderLog()}
-function renderList(){const T=db.tickets,mk=(q,m)=>T.filter(t=>!q||(t.fn+' '+t.ln+t.nid).includes(q)).slice(0,500).map(t=>`<div class="t${t.used?' u2':''}"><span>${esc(t.fn)} ${esc(t.ln)} — ${esc(t.nid)}</span>`+
-  (m==='i'?(can('del')?`<button class="r" data-a="del" data-id="${esc(t.id)}">حذف</button>`:''):(can('scan')?`<button class="g" data-a="tog" data-id="${esc(t.id)}">${t.used?'لغو ورود':'ثبت ورود'}</button>`:''))+'</div>').join('');
- if(!$('#t-issue').hidden)$('#li').innerHTML=mk(fa2en($('#q').value.trim()),'i');if(!$('#t-scan').hidden)$('#ls').innerHTML=mk(fa2en($('#q2').value.trim()),'s')}
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;b.dataset.a==='del'?del(b.dataset.id):tog(b.dataset.id)});
-async function add(){if(!can('add'))return;const fn=$('#fn').value.trim(),ln=$('#ln').value.trim(),nid=fa2en($('#nid').value.trim());if(!fn||!ln)return alert('نام و نام خانوادگی را وارد کنید');
- if(!okNid(nid)&&!confirm('کد ملی معتبر به نظر نمی‌رسد. ادامه می‌دهید؟'))return;if(db.tickets.some(t=>t.nid===nid)&&!confirm('این کد ملی قبلاً ثبت شده. ادامه؟'))return;
- const id=rnd(10);db.tickets.push({id,fn,ln,nid,sig:await sig(id),used:0,at:0,by:S.name,ts:Date.now()});act('add',fn+' '+ln);$('#fn').value=$('#ln').value=$('#nid').value='';await persist();renderAll()}
-async function del(id){if(!can('del'))return;const t=db.tickets.find(x=>x.id===id);if(!t||!confirm('حذف شود؟'))return;db.tickets=db.tickets.filter(x=>x.id!==id);db.del.push(id);act('del',t.fn+' '+t.ln);await persist();renderAll()}
-async function tog(id){if(!can('scan'))return;const t=db.tickets.find(x=>x.id===id);t.used=t.used?0:1;t.at=t.used?Date.now():0;t.usedBy=t.used?S.name:'';act(t.used?'in':'undo',t.fn+' '+t.ln);await persist();renderAll()}
-async function saveEv(){if(!can('event'))return;db.ev={title:$('#evt').value.trim(),date:$('#evd').value.trim(),time:$('#evh').value.trim()};db.evT=Date.now();act('event',[db.ev.title,db.ev.date,db.ev.time].join(' | '));await persist();alert('ذخیره شد')}
-async function makePdf(){if(!can('print'))return;if(!db.tickets.length)return alert('بلیتی وجود ندارد');const js=[];
- for(let i=0;i<db.tickets.length;i++){js.push(await draw(db,db.tickets[i]));if(i%5==4){msg('#pgm',`ساخت ${i+1} از ${db.tickets.length}…`);await new Promise(r=>setTimeout(r))}}
- download(pdfA4(js),'tickets.pdf');msg('#pgm','✅ PDF ساخته شد ('+js.length+' بلیت)');act('print',js.length+' بلیت');await persist()}
-/* ---- users (admin) ---- */
-const PL=[['add','صدور'],['del','حذف'],['print','PDF'],['event','مراسم'],['scan','کنترل']];
-function renderUsers(){if($('#t-users').hidden)return;if(!(db.acl[S.name]||{}).admin){$('#ul').innerHTML='فقط مدیر';return}
- $('#ul').innerHTML=Object.keys(db.acl).map(n=>{const a=db.acl[n];return`<div class="us"><b>${esc(n)}${a.admin?' 👑':''}</b><span>${PL.map(([k,l])=>`<label><input type="checkbox" data-u="${esc(n)}" data-p="${k}" ${a.admin||a[k]?'checked':''} ${a.admin?'disabled':''}>${l}</label>`).join(' ')}</span>`+
-  (n===S.name?'':`<span><button class="g" data-ua="reset" data-u="${esc(n)}">ریست رمز</button> <button class="r" data-ua="rm" data-u="${esc(n)}">حذف</button></span>`)+'</div>'}).join('');
- const g=db.gh||{};if(document.activeElement.id!=='ghr'&&document.activeElement.id!=='ght'){$('#ghr').value=g.r||'';$('#ght').value=g.t||'';$('#ghp').value=g.p||'tickets-db.json'}}
-document.addEventListener('change',async e=>{const c=e.target;if(!c.dataset.p||!(db.acl[S.name]||{}).admin)return;db.acl[c.dataset.u][c.dataset.p]=c.checked?1:0;S.v.uT=db.aclT=Date.now();act('perm',c.dataset.u+': '+c.dataset.p+'='+(c.checked?1:0));await persist()});
-document.addEventListener('click',async e=>{const b=e.target.closest('button[data-ua]');if(!b||!(db.acl[S.name]||{}).admin)return;const n=b.dataset.u;
- if(b.dataset.ua==='reset'){const p=prompt('رمز جدید برای '+n+' (حداقل ۶ کاراکتر)');if(!p||p.length<6)return;S.v.users[n]=await mkUser(p,S.K,S.v.it);S.v.uT=Date.now();act('reset',n);await persist();alert('رمز تغییر کرد')}
- else{if(!confirm('کاربر '+n+' حذف شود؟ (کلید دیتابیس هم عوض می‌شود)'))return;delete S.v.users[n];delete db.acl[n];S.K=rb(32);for(const k in S.v.users)S.v.users[k].wk=await wrapK(S.v.users[k].pub,S.K);S.v.uT=db.aclT=Date.now();act('user-',n);await persist();renderAll()}});
-async function addUser(){const n=$('#nu').value.trim(),p=$('#np').value;if(!/^\S{2,24}$/.test(n))return msg('#um','نام کاربری ۲ تا ۲۴ کاراکتر و بدون فاصله باشد');if(p.length<6)return msg('#um','رمز حداقل ۶ کاراکتر باشد');if(db.acl[n])return msg('#um','این نام کاربری وجود دارد');
- msg('#um','در حال ساخت کاربر…');S.v.users[n]=await mkUser(p,S.K,S.v.it);db.acl[n]={admin:+$('#pm').checked,add:+$('#pa').checked,del:+$('#pd').checked,print:+$('#pp').checked,event:+$('#pe').checked,scan:+$('#ps').checked};
- S.v.uT=db.aclT=Date.now();act('user+',n);await persist();$('#nu').value=$('#np').value='';msg('#um','✅ کاربر ساخته شد');renderAll()}
-async function chPw(){const p=$('#op').value;if(p.length<6)return alert('رمز حداقل ۶ کاراکتر باشد');const s=rb(16),pi=rb(12),u=S.v.users[S.name];u.s=B(s);u.pi=B(pi);u.pk=B(new Uint8Array(await sub.encrypt({name:'AES-GCM',iv:pi},await kek(p,s,S.v.it),S.priv)));S.pw=p;S.v.uT=Date.now();act('chpw','');await persist();$('#op').value='';alert('رمز تغییر کرد')}
-async function saveGh(){const r=$('#ghr').value.trim(),t=$('#ght').value.trim(),p=$('#ghp').value.trim().replace(/^\/+/,'')||'tickets-db.json';if(!/^[\w.-]+\/[\w.-]+$/.test(r)||!t)return alert('مخزن (username/repo) و توکن را درست وارد کنید');
- db.gh={r,t,p};db.ghT=Date.now();ghOk=false;act('gh','تنظیم GitHub');await persist();alert('ذخیره شد')}
-/* ---- activity (admin) ---- */
-const AL={login:'ورود',add:'صدور بلیت',del:'حذف بلیت',print:'ساخت PDF',event:'ویرایش مراسم',in:'ثبت ورود',undo:'لغو ورود',bad:'اسکن نامعتبر','user+':'افزودن کاربر','user-':'حذف کاربر',reset:'ریست رمز',perm:'تغییر دسترسی',chpw:'تغییر رمز',gh:'تنظیم GitHub',create:'ساخت دیتابیس'};
-function renderLog(){if($('#t-log').hidden)return;const L=db.log,us=[...new Set(L.map(l=>l.u))],f=$('#lf').value;
- $('#lf').innerHTML='<option value="">همه‌ی کاربران</option>'+us.map(u=>`<option ${u===f?'selected':''}>${esc(u)}</option>`).join('');
- $('#lst').innerHTML=us.map(u=>{const m=L.filter(l=>l.u===u),c=a=>m.filter(l=>l.a===a).length;return`<div class="lg"><b>${esc(u)}</b>: صدور ${c('add')} | ورود ${c('in')} | PDF ${c('print')} | آخرین فعالیت ${new Date(m[m.length-1].t).toLocaleString('fa-IR')}</div>`}).join('');
- $('#lgl').innerHTML=L.filter(l=>!f||l.u===f).slice(-200).reverse().map(l=>`<div class="lg">${new Date(l.t).toLocaleString('fa-IR')} — <b>${esc(l.u)}</b> — ${AL[l.a]||esc(l.a)} ${esc(l.d)}</div>`).join('')}
-/* ---- GitHub / files ---- */
-const ghApi=(g,p,o={})=>fetch('https://api.github.com/repos/'+g.r+p,{...o,headers:{Authorization:'Bearer '+g.t,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(o.headers||{})}});
-async function ghErr(r){let m='';try{m=(await r.json()).message}catch(e){}return r.status===401?'توکن نامعتبر یا منقضی است':r.status===403?'دسترسی توکن کافی نیست ('+m+')':r.status===404?'مخزن پیدا نشد یا توکن به آن دسترسی ندارد':'خطا '+r.status+' '+m}
-async function ghMeta(g){const r=await ghApi(g,'/contents/'+encodeURI(g.p));if(r.status===404)return null;if(!r.ok)throw new Error(await ghErr(r));return r.json()}
-async function ghRaw(g){const r=await ghApi(g,'/contents/'+encodeURI(g.p),{headers:{Accept:'application/vnd.github.raw+json'}});if(!r.ok)throw new Error(await ghErr(r));return r.text()}
-async function ghPrivate(g){if(ghOk)return;const r=await ghApi(g,'');if(!r.ok)throw new Error(await ghErr(r));if(!(await r.json()).private)throw new Error('مخزن GitHub باید خصوصی (Private) باشد');ghOk=true}
-function b64(s){const b=enc.encode(s);let o='';for(let i=0;i<b.length;i+=8192)o+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(o)}
-const needGh=g=>{if(!g||!g.r||!g.t)throw new Error('تنظیمات GitHub هنوز توسط مدیر وارد نشده')};
-async function absorb(txt){let v;try{v=JSON.parse(txt)}catch(e){throw new Error('فایل نامعتبر است')}let rdb;
- try{rdb=await decWith(S.K,v)}catch(e){const S2=await openV(txt,S.name,S.pw).catch(()=>{throw new Error('دسترسی شما لغو شده یا رمز تغییر کرده است')});
-  S2.pw=S.pw;S2.db.log=S2.db.log||[];S2.db=merge(db,S2.db);S=S2;db=S.db;await persist(false);return'rekeyed'}
- if(!v.users[S.name])throw new Error('دسترسی شما لغو شده است');db=S.db=merge(db,rdb);if((v.uT||0)>(S.v.uT||0)){S.v.users=v.users;S.v.uT=v.uT}await persist(false);return'merged'}
-async function pull(){const g=db.gh;needGh(g);const m=await ghMeta(g);if(!m)throw new Error('فایل روی GitHub وجود ندارد');if(m.sha===ghSha)return'same';const r=await absorb(await ghRaw(g));ghSha=m.sha;return r}
-async function push(){const g=db.gh;needGh(g);await ghPrivate(g);
- for(let i=0;i<4;i++){const m=await ghMeta(g);if(m&&m.sha!==ghSha)await absorb(await ghRaw(g));
-  const r=await ghApi(g,'/contents/'+encodeURI(g.p),{method:'PUT',body:JSON.stringify({message:'sync '+S.name+' '+now(),content:b64(await sealV(S)),...(m?{sha:m.sha}:{})})});
-  if(r.ok){ghSha=(await r.json()).content.sha;dirty=false;return}if(r.status!==409&&r.status!==422)throw new Error(await ghErr(r))}throw new Error('تداخل همگام‌سازی؛ دوباره تلاش کنید')}
-async function guard(f,okm){if(busy)return;busy=true;msg('#sst','⏳ در حال انجام…');try{await f();msg('#sst','✅ '+(okm||'انجام شد')+' — '+new Date().toLocaleTimeString('fa-IR'))}catch(e){msg('#sst','❌ '+e.message)}busy=false;if(S)renderAll()}
-const doPush=()=>guard(push,'ارسال شد'),doPull=()=>guard(pull,'دریافت و ادغام شد');
-function kick(){if(!auto||!S||!db.gh||!db.gh.t)return;clearTimeout(kick.t);kick.t=setTimeout(syncNow,3000)}
-async function syncNow(){if(busy||!S||!navigator.onLine)return;busy=true;try{if(dirty)await push();else await pull();msg('#sst','✅ همگام شد — '+new Date().toLocaleTimeString('fa-IR'))}catch(e){msg('#sst','❌ '+e.message)}busy=false;if(S)renderAll()}
-setInterval(()=>{if(auto&&S&&db.gh)syncNow()},30000);
-function setAuto(v){auto=v;LS.set('auto-'+MODE,v?'1':'0');if(v)kick()}
-async function ghDel(){if(!(db.acl[S.name]||{}).admin)return;const g=db.gh;try{needGh(g);const m=await ghMeta(g);if(!m)throw new Error('فایل روی GitHub وجود ندارد');if(!confirm('فایل دیتابیس روی GitHub حذف شود؟ (نسخه‌ی داخل برنامه حذف نمی‌شود)'))return;
- const r=await ghApi(g,'/contents/'+encodeURI(g.p),{method:'DELETE',body:JSON.stringify({message:'delete by '+S.name,sha:m.sha})});if(!r.ok)throw new Error(await ghErr(r));ghSha=null;act('gh','حذف فایل از GitHub');await persist();msg('#sst','🗑 فایل از GitHub حذف شد')}catch(e){msg('#sst','❌ '+e.message)}}
-async function saveFile(){download(new Blob([await sealV(S)],{type:'application/json'}),'tickets-db.vault.json');act('file','ذخیره فایل');await persist(false)}
-async function mergeFile(f){if(!f)return;const t=await f.text();try{const r=await absorb(t);act('merge','فایل '+f.name);await persist();alert(r==='rekeyed'?'ادغام شد (کلید جدید)':'ادغام شد');renderAll()}catch(e){alert('❌ '+e.message)}}
-/* ---- login-screen loading ---- */
-async function fileLoad(f){if(!f)return;const t=await f.text();let v;try{v=JSON.parse(t)}catch(e){return msg('#lmsg','❌ فایل نامعتبر است')}
- if(v.v===1&&v.users){if(LS.get(VK)&&!confirm('دیتابیس فعلی این دستگاه با این فایل جایگزین می‌شود. ادامه؟'))return;LS.set(VK,t);refreshLogin();return msg('#lmsg','✅ فایل بارگذاری شد؛ وارد شوید')}
- if(v.secret&&Array.isArray(v.tickets)&&$('#nn')){legacy=v;return msg('#lmsg','فایل قدیمی بدون رمز شناسایی شد ('+v.tickets.length+' بلیت). نام کاربری و رمز مدیر را در «ساخت دیتابیس جدید» بنویسید و بزنید ساخت.')}
- msg('#lmsg','❌ این فایل دیتابیس رمزگذاری‌شده نیست')}
-async function ghBoot(){try{const g={r:$('#br').value.trim(),t:$('#bt').value.trim(),p:$('#bp').value.trim()||'tickets-db.json'};if(!/^[\w.-]+\/[\w.-]+$/.test(g.r)||!g.t)throw new Error('مخزن و توکن را وارد کنید');
- const m=await ghMeta(g);if(!m)throw new Error('فایل روی GitHub وجود ندارد');const t=await ghRaw(g),v=JSON.parse(t);if(!(v.v===1&&v.users))throw new Error('فایل GitHub دیتابیس رمزگذاری‌شده نیست');LS.set(VK,t);$('#bt').value='';refreshLogin();msg('#lmsg','✅ دریافت شد؛ وارد شوید')}catch(e){msg('#lmsg','❌ '+e.message)}}
-async function mkNew(){const n=$('#nn').value.trim(),p=$('#np0').value,p2=$('#np1').value;if(!/^\S{2,24}$/.test(n))return msg('#lmsg','نام کاربری ۲ تا ۲۴ کاراکتر و بدون فاصله باشد');if(p.length<6||p!==p2)return msg('#lmsg','رمز حداقل ۶ کاراکتر و تکرار آن یکسان باشد');
- if(LS.get(VK)&&!confirm('دیتابیس فعلی این دستگاه پاک و دیتابیس جدید ساخته می‌شود. ادامه؟'))return;msg('#lmsg','در حال ساخت…');
- const d=norm(legacy||{secret:rnd(32),tickets:[]});d.log=[];S=await newVault(n,p,d);S.pw=p;db=S.db;act('create',legacy?'از فایل قدیمی':'جدید');legacy=null;await persist();enter()}
-refreshLogin();
-
-/* ---- scan results (checker) ---- */
 function beep(c){try{const a=window._a||(window._a=new AudioContext()),o=a.createOscillator();o.frequency.value=c=='ok'?880:c=='dup'?400:160;o.connect(a.destination);o.start();o.stop(a.currentTime+(c=='bad'?.6:.15))}catch(e){}}
 function show(c,m){beep(c);const r=$('#res');r.className=c;r.style.display='block';r.textContent=m;navigator.vibrate&&navigator.vibrate(c=='ok'?100:[200,100,200])}
-async function check(t){if(!S||!can('scan'))return show('bad','⛔ این کاربر اجازه‌ی کنترل بلیت ندارد');resetIdle();const p=String(t).trim().split('.');
- if(p.length!==2||!/^[a-z2-9]{10}$/.test(p[0])||!/^[0-9a-f]{12}$/.test(p[1])){act('bad','QR غیربلیت');persist();return show('bad','❌ نامعتبر: این QR مربوط به بلیت این رویداد نیست')}
- const[id,s]=p,k=db.tickets.find(x=>x.id===id);
- if(!k||s!==k.sig||s!==await sig(id)){act('bad','بلیت نامعتبر '+id);persist();return show('bad','❌ نامعتبر: بلیت جعلی است یا مال رویداد دیگری است')}
- if(k.used)return show('dup','⚠️ قبلاً وارد شده: '+k.fn+' '+k.ln+' ('+new Date(k.at).toLocaleTimeString('fa-IR')+')');
- k.used=1;k.at=Date.now();k.usedBy=S.name;act('in',k.fn+' '+k.ln);await persist();show('ok','✅ معتبر: '+k.fn+' '+k.ln);renderAll()}
+async function fresh(){if(navigator.onLine===false)return;try{await Promise.race([TK.pull(),sleep(1500)])}catch(e){}}
+async function check(t){const p=String(t).trim().split('.');
+ if(p.length!==2||!/^[a-z2-9]{10}$/.test(p[0])||!/^[0-9a-f]{12}$/.test(p[1]))return show('bad','❌ نامعتبر: این QR مربوط به بلیت‌های این سامانه نیست');
+ let f=TK.findTicket(p[0]);if(!f){await fresh();f=TK.findTicket(p[0])}
+ if(!f)return show('bad','❌ بلیت پیدا نشد: جعلی است یا هنوز همگام نشده');
+ if(p[1]!==f.t.sig||p[1]!==await TK.sig(f.e.secret,p[0]))return show('bad','❌ نامعتبر: بلیت جعلی است');
+ const a=cur();if(!a||f.e.eid!==a.eid)return show('bad','⚠️ این بلیت برای رویداد «'+f.e.title+'» است، نه رویداد انتخاب‌شده');
+ if(!f.t.used){await fresh();f=TK.findTicket(p[0])||f}
+ const k=f.t;if(k.used)return show('dup','⚠️ قبلاً وارد شده: '+k.fn+' '+k.ln+' ('+new Date(k.at).toLocaleTimeString('fa-IR')+')');
+ TK.setUsed(f.e.eid,k.id,1);show('ok','✅ معتبر: '+k.fn+' '+k.ln);render()}
 
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(TK.S.creds&&!hashCode())enterApp();else showLogin();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
