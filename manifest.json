@@ -1,1 +1,26 @@
-{"name": "برنامه مادر — کنترل بلیت", "short_name": "مادر", "id": "./mother", "lang": "fa", "dir": "rtl", "start_url": "./index.html", "scope": "./", "display": "standalone", "background_color": "#047857", "theme_color": "#047857", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
+{
+ "name": "برنامه مادر — بلیت",
+ "short_name": "مادر",
+ "id": "./tickets-mother",
+ "lang": "fa",
+ "dir": "rtl",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#047857",
+ "theme_color": "#047857",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
