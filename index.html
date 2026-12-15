@@ -4,8 +4,8 @@
 <title>برنامه مادر — بلیت</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#047857">
-<script src="core.js?v=4"></script>
-<script>if(typeof TK==='undefined'||!TK.VERSION||TK.VERSION<4){document.addEventListener('DOMContentLoaded',()=>{document.body.innerHTML='<div style="padding:24px;font:16px Tahoma;direction:rtl;line-height:2">⚠️ فایل <b>core.js</b> این برنامه قدیمی است. فایل core.js را از بسته‌ی جدید جایگزین کنید (در هر سه مخزن یکسان است) و صفحه را دوباره باز کنید.</div>'})}</script>
+<script src="core.js?v=5"></script>
+<script>if(typeof TK==='undefined'||!TK.VERSION||TK.VERSION<5){document.addEventListener('DOMContentLoaded',()=>{document.body.innerHTML='<div style="padding:24px;font:16px Tahoma;direction:rtl;line-height:2">⚠️ فایل <b>core.js</b> این برنامه قدیمی است. فایل core.js را از بسته‌ی جدید جایگزین کنید (در هر سه مخزن یکسان است) و صفحه را دوباره باز کنید.</div>'})}</script>
 
 <style>
 :root{--p:#047857;--p2:#065f46;--bg:#f1f5f4;--card:#fff;--tx:#0f172a;--mu:#64748b;--ln:#e2e8f0;--ok:#16a34a;--er:#dc2626;--wa:#d97706}
@@ -74,6 +74,11 @@ nav a{flex:1;text-align:center;padding:9px 0 7px;font-size:12px;color:var(--mu);
 <section><h3>🕒 آخرین ورودها</h3><div id="recent"></div></section>
 </div>
 
+<div id="tab-food" style="display:none">
+<section><h3>🍽 آمار پذیرایی</h3><p class="hint">روی هر مورد بزنید تا فهرست سرو‌شده‌ها و باقی‌مانده‌ها دیده شود.</p><div id="fcards"></div></section>
+<section><h3>🍴 دستگاه‌های کنترل پذیرایی</h3><div><span class="big" id="fonl">۰</span> <span class="hint" id="fonl2"></span></div><div id="fdevs"></div></section>
+<section><h3>📥 استخراج</h3><div class="row"><button onclick="exportFull()">گزارش کامل (CSV)</button><button class="o" onclick="exportSum()">خلاصه‌ی آمار (CSV)</button></div><p class="hint">فایل‌ها با Excel یا Google Sheets باز می‌شوند. گزارش کامل: هر بلیت با ساعت ورود و ساعت دریافت هر پذیرایی.</p></section>
+</div>
 <div id="tab-tix" style="display:none">
 <section id="lst"><div class="chips"><button data-f="all" class="on">همه</button><button data-f="in">وارد شده</button><button data-f="out">وارد نشده</button></div>
 <input id="q" placeholder="جستجو…" oninput="render()"><div id="list"></div></section>
@@ -85,7 +90,7 @@ nav a{flex:1;text-align:center;padding:9px 0 7px;font-size:12px;color:var(--mu);
 <div class="row"><button class="o" onclick="showTok()">👁 نمایش / کپی توکن</button><button class="r" onclick="doWipe()">🚪 خروج از این گوشی</button></div></section>
 </div>
 </main>
-<nav id="nav"><a data-t="mon" class="on"><span>📊</span>پایش</a><a data-t="tix"><span>🎫</span>بلیت‌ها</a><a data-t="set"><span>⚙️</span>تنظیمات</a></nav>
+<nav id="nav"><a data-t="mon" class="on"><span>📊</span>پایش</a><a data-t="food"><span>🍽</span>پذیرایی</a><a data-t="tix"><span>🎫</span>بلیت‌ها</a><a data-t="set"><span>⚙️</span>تنظیمات</a></nav>
 <div id="dlg"><div class="bx"><p id="dm"></p><div class="row"><button id="dy">بله</button><button class="g" id="dn">خیر</button></div></div></div>
 <div id="sheet"></div><div id="toast"></div>
 
@@ -125,10 +130,29 @@ async function resetAll(){const e=cur();if(!e)return;const n=TK.entryMap(e.eid).
  if(!await ask('همه‌ی '+toFa(n)+' بلیت خوانده‌شده‌ی رویداد «'+e.title+'» دوباره «خوانده‌نشده» شوند؟'))return;TK.resetAll(e.eid);render();toast('همه‌ی ورودها لغو شد')}
 async function resetUser(dev){const e=cur();if(!e)return;const d=TK.devices().find(x=>x.dev===dev),n=TK.devEntries(e.eid,dev).length;if(!n)return;
  if(!await ask('همه‌ی '+toFa(n)+' بلیتی که «'+(d?d.name:dev)+'» خوانده، دوباره «خوانده‌نشده» شوند؟'))return;TK.resetDev(e.eid,dev);render();toast('ورودهای این دستگاه لغو شد')}
-let openDev={};
+let openDev={},openSv={};
+const dlCsv=(name,rows)=>{const b=new Blob(['\ufeff'+rows.map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+const hms=at=>at?new Date(at).toLocaleTimeString('en-GB'):'';
+const svUsed=e=>{const s=new Set(e.svc||[]);TK.tickets(e).forEach(t=>TK.svOf(t,e).forEach(k=>s.add(k)));return TK.SERVICES.filter(x=>s.has(x.k))};
+function exportFull(){const e=cur();if(!e)return toast('رویدادی انتخاب نشده');const E=TK.entryMap(e.eid),S=svUsed(e),SM=S.map(s=>TK.serveMap(e.eid,s.k));
+ const rows=[['ردیف','نام','نام خانوادگی','کد ملی','شماره بلیت','ساعت ورود','دستگاه ورود',...S.flatMap(s=>[s.n+' (ساعت)',s.n+' (دستگاه)'])]];
+ TK.tickets(e).forEach((t,i)=>{const x=E.get(t.id);rows.push([i+1,t.fn,t.ln,t.nid,t.id.toUpperCase(),x?hms(x.at):'',x?x.name:'',...S.flatMap((s,j)=>{if(!TK.svOf(t,e).includes(s.k))return['ندارد','']; const y=SM[j].get(t.id);return[y?hms(y.at):'',y?y.name:'']})])});
+ dlCsv('گزارش-کامل-'+e.title+'.csv',rows)}
+function exportSum(){const e=cur();if(!e)return toast('رویدادی انتخاب نشده');const T=TK.tickets(e),E=TK.entryMap(e.eid),rows=[['رویداد',e.title],['کل بلیت‌ها',T.length],['وارد شده',E.size],['وارد نشده',T.length-E.size],[],['پذیرایی','مجاز','سرو شده','باقی‌مانده']];
+ svUsed(e).forEach(s=>{const el=TK.eligible(e,s.k),M=TK.serveMap(e.eid,s.k),u=el.filter(t=>M.has(t.id)).length;rows.push([s.n,el.length,u,el.length-u])});
+ rows.push([],['دستگاه کنترل پذیرایی','نوع','تعداد ثبت‌شده']);TK.devices().filter(d=>d.kind==='food').forEach(d=>{const c=TK.devServeCounts(e.eid,d.dev);Object.keys(c).forEach(k=>rows.push([d.name,TK.svName(k),c[k]]))});
+ dlCsv('خلاصه-آمار-'+e.title+'.csv',rows)}
+function renderFood(e){if(!e){$('#fcards').innerHTML='<div class="empty">رویدادی انتخاب نشده</div>';return}
+ $('#fcards').innerHTML=svUsed(e).map(s=>{const el=TK.eligible(e,s.k),M=TK.serveMap(e.eid,s.k),u=el.filter(t=>M.has(t.id)).length,o=openSv[s.k],pc=el.length?Math.round(u*100/el.length):0;
+  let body='';if(o){const sv=el.filter(t=>M.has(t.id)).sort((a,b)=>M.get(b.id).at-M.get(a.id).at),rm=el.filter(t=>!M.has(t.id));
+   body='<div style="background:#f8fafc;border-radius:10px;padding:6px 10px;margin:2px 0 8px"><b style="font-size:13px">✅ سرو شده ('+toFa(sv.length)+')</b>'+(sv.map(t=>{const x=M.get(t.id);return `<div class="t"><div class="nm"><b>${esc(t.fn)} ${esc(t.ln)}</b><small>${esc(x.name)}</small></div><span class="bd in">${hm(x.at)}</span></div>`}).join('')||'<div class="empty">هنوز کسی نگرفته</div>')+'<b style="font-size:13px;display:block;margin-top:8px">⏳ باقی‌مانده ('+toFa(rm.length)+')</b>'+(rm.map(t=>`<div class="t"><div class="nm"><b>${esc(t.fn)} ${esc(t.ln)}</b><small>${esc(toFa(t.nid))}</small></div><span class="bd out">نگرفته</span></div>`).join('')||'<div class="empty">همه گرفته‌اند</div>')+'</div>'}
+  return `<div data-sv="${s.k}" style="cursor:pointer;padding:8px 2px;border-bottom:1px solid var(--ln)"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:16px">${s.i} ${s.n}</b><span style="color:${s.c};font-weight:bold">${toFa(u)} / ${toFa(el.length)}</span><span>${o?'▲':'▼'}</span></div><div class="bar"><i style="width:${pc}%;background:${s.c}"></i></div></div>`+body}).join('')||'<div class="empty">برای این رویداد پذیرایی تعریف نشده</div>';
+ const FD=TK.devices().filter(d=>d.kind==='food');$('#fonl').textContent=toFa(FD.filter(d=>d.online).length);$('#fonl2').textContent=FD.length?'آنلاین از '+toFa(FD.length)+' دستگاه پذیرایی':'هنوز دستگاه پذیرایی متصل نشده';
+ $('#fdevs').innerHTML=FD.map(d=>{const c=TK.devServeCounts(e.eid,d.dev);return `<div class="dv"><span class="dot ${d.online?'on':''}"></span><div class="nm"><b>${esc(d.name)}</b><small>${d.online?'آنلاین':'آخرین اتصال: '+ago(d.seen)}${d.act?' · '+esc(d.act):''}</small><small>${Object.keys(c).map(k=>TK.svName(k)+': '+toFa(c[k])).join(' · ')||'—'}</small></div></div>`}).join('')}
+$('#fcards').onclick=ev=>{const d=ev.target.closest('[data-sv]');if(d){openSv[d.dataset.sv]=!openSv[d.dataset.sv];render()}};
 
 /* ---------- نمایش ---------- */
-function setTab(t){tab=t;['mon','tix','set'].forEach(x=>{$('#tab-'+x).style.display=x===t?'':'none'});document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));
+function setTab(t){tab=t;['mon','food','tix','set'].forEach(x=>{$('#tab-'+x).style.display=x===t?'':'none'});document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));
  $('#evbar').style.display=t==='set'?'none':'';render()}
 $('#nav').onclick=e=>{const a=e.target.closest('a');if(a)setTab(a.dataset.t)};
 document.querySelector('.chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;document.querySelectorAll('.chips button').forEach(x=>x.classList.toggle('on',x===b));render()};
@@ -137,7 +161,7 @@ function render(){if($('#app').style.display==='none')return;autoSel();const sel
  sel.disabled=!L.length;
  const M=e?TK.entryMap(e.eid):new Map(),T=TK.tickets(e),u=T.filter(t=>M.has(t.id)).length;
  $('#s1').textContent=toFa(T.length);$('#s2').textContent=toFa(u);$('#s3').textContent=toFa(T.length-u);$('#pb').style.width=(T.length?Math.round(u*100/T.length):0)+'%'; /* دستگاه‌های کنترل */
- const D=TK.devices(),on=D.filter(d=>d.online);$('#onl').textContent=toFa(on.length);$('#onl2').textContent=D.length?'آنلاین از '+toFa(D.length)+' دستگاه کنترل':'هنوز دستگاه کنترلی متصل نشده';
+ const D=TK.devices().filter(d=>d.kind!=='food'),on=D.filter(d=>d.online);$('#onl').textContent=toFa(on.length);$('#onl2').textContent=D.length?'آنلاین از '+toFa(D.length)+' دستگاه کنترل':'هنوز دستگاه کنترلی متصل نشده';
  const per={};M.forEach(x=>{per[x.dev]=(per[x.dev]||0)+1});
  $('#devs').innerHTML=D.map(d=>{const L=e?TK.devEntries(e.eid,d.dev):[],o=openDev[d.dev];
   return `<div class="dv" data-dev="${esc(d.dev)}" style="cursor:pointer"><span class="dot ${d.online?'on':''}"></span><div class="nm"><b>${esc(d.name)}</b><small>${d.online?'آنلاین':'آخرین اتصال: '+ago(d.seen)}${d.act?' · '+esc(d.act):''}</small></div><small style="text-align:left">✅ ${toFa(L.length)} · ⚠️ ${toFa(d.st.dup||0)} · ❌ ${toFa(d.st.bad||0)} ${o?'▲':'▼'}</small></div>`+
@@ -149,7 +173,7 @@ function render(){if($('#app').style.display==='none')return;autoSel();const sel
  const q=nz($('#q').value.trim());
  const F=T.filter(t=>(!q||nz(t.fn+' '+t.ln+t.nid).includes(q))&&(filt==='all'||(filt==='in')===M.has(t.id)));
  $('#list').innerHTML=F.map(t=>{const x=M.get(t.id);return `<div class="t"><div class="nm"><b>${esc(t.fn)} ${esc(t.ln)}</b><small>${esc(toFa(t.nid))}</small></div>${x?`<span class="bd in">✅ ${hm(x.at)}</span>`:'<span class="bd out">وارد نشده</span>'}${x?`<button class="g sm" data-a="reset" data-id="${esc(t.id)}">↩︎</button>`:''}</div>`}).join('')||'<div class="empty">'+(T.length?'موردی پیدا نشد':'بلیتی ثبت نشده')+'</div>';
- updStatus(TK.S.status,TK.S.msg)}
+ renderFood(e);updStatus(TK.S.status,TK.S.msg)}
 $('#devs').onclick=ev=>{const r=ev.target.closest('[data-reset]');if(r)return resetUser(r.dataset.reset);const d=ev.target.closest('[data-dev]');if(d){openDev[d.dataset.dev]=!openDev[d.dataset.dev];render()}};
 $('#list').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.dataset.id,a=b.dataset.a;
  if(a==='reset')resetEntry(id)};
