@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#047857">
 <script src="core.js?v=6"></script>
-<script>if(typeof TK==='undefined'||!TK.VERSION||TK.VERSION<6){document.addEventListener('DOMContentLoaded',()=>{document.body.innerHTML='<div style="padding:24px;font:16px Tahoma;direction:rtl;line-height:2">⚠️ فایل <b>core.js</b> این برنامه قدیمی است. فایل core.js را از بسته‌ی جدید جایگزین کنید (در هر سه مخزن یکسان است) و صفحه را دوباره باز کنید.</div>'})}</script>
+<script>if(typeof TK==='undefined'||!TK.VERSION||TK.VERSION<6){document.addEventListener('DOMContentLoaded',()=>{document.body.innerHTML='<div style="padding:24px;font:16px Tahoma;direction:rtl;line-height:2">⚠️ فایل <b>core.js</b> این برنامه قدیمی است. فایل core.js را از بسته‌ی جدید جایگزین کنید.</div>'})}</script>
 
 <style>
 :root{--p:#047857;--p2:#065f46;--bg:#f1f5f4;--card:#fff;--tx:#0f172a;--mu:#64748b;--ln:#e2e8f0;--ok:#16a34a;--er:#dc2626;--wa:#d97706}
@@ -46,13 +46,14 @@ nav a{flex:1;text-align:center;padding:9px 0 7px;font-size:12px;color:var(--mu);
 .empty{text-align:center;color:var(--mu);padding:14px;font-size:14px}
 @page{size:A4;margin:10mm}
 @media print{body{background:#fff;padding:0}header,main,nav,#toast,#login{display:none!important}#sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4mm}#sheet img{width:100%;break-inside:avoid}}
-.fl{display:block;font-size:13px;color:var(--mu);margin-top:8px}.svr{display:flex;gap:6px;align-items:center;margin:6px 0}.svr b{min-width:84px;font-size:14px}.svr select{flex:1}.svr input{width:110px}.evr{display:flex;align-items:center;gap:6px;padding:8px 2px;border-bottom:1px solid var(--ln)}.evr .nm{flex:1;min-width:0}.evr small{color:var(--mu);display:block}.ck{display:flex;gap:8px;align-items:center;margin:8px 0}.ck input{width:auto;margin:0}
+.fl{display:block;font-size:13px;color:var(--mu);margin-top:8px}.svr{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}.svr b{min-width:84px;font-size:14px}.svr select{flex:1}.svr input{width:110px}.evr{display:flex;align-items:center;gap:6px;padding:8px 2px;border-bottom:1px solid var(--ln)}.evr .nm{flex:1;min-width:0}.evr small{color:var(--mu);display:block}.ck{display:flex;gap:8px;align-items:center;margin:8px 0}.ck input{width:auto;margin:0}
+.dp{display:flex;gap:6px}.dp select{flex:1;min-width:0}
 </style></head><body>
 <header><b>برنامه مادر</b><span id="st"></span><button onclick="doSync()" title="همگام‌سازی">🔄</button></header>
 
 <main id="login" style="display:none">
 <section><h3>اتصال با توکن</h3>
-<p class="hint">فقط توکن GitHub را وارد کنید. برنامه خودش مخزن <b dir="ltr">tickets-data</b> را پیدا می‌کند و توکن را در همین گوشی نگه می‌دارد؛ دیگر لازم نیست دوباره وارد کنید.</p>
+<p class="hint">فقط توکن GitHub را وارد کنید. برنامه خودش مخزن <b dir="ltr">tickets-data</b> را پیدا می‌کند و توکن را در همین گوشی نگه می‌دارد.</p>
 <input id="tok" class="l" type="password" placeholder="github_pat_..." autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
 <details><summary>پیشرفته</summary><input id="advrepo" class="l" placeholder="فقط اگر لازم شد: نام‌کاربری/tickets-data"></details>
 <div class="msg" id="msg"></div>
@@ -78,8 +79,18 @@ nav a{flex:1;text-align:center;padding:9px 0 7px;font-size:12px;color:var(--mu);
 <div id="tab-food" style="display:none">
 <section><h3>🍽 آمار پذیرایی</h3><p class="hint">روی هر مورد بزنید تا فهرست سرو‌شده‌ها و باقی‌مانده‌ها دیده شود.</p><div id="fcards"></div></section>
 <section><h3>🍴 دستگاه‌های کنترل پذیرایی</h3><div><span class="big" id="fonl">۰</span> <span class="hint" id="fonl2"></span></div><div id="fdevs"></div></section>
-<section><h3>📥 استخراج</h3><div class="row"><button onclick="exportFull()">گزارش کامل (CSV)</button><button class="o" onclick="exportSum()">خلاصه‌ی آمار (CSV)</button></div><p class="hint">فایل‌ها با Excel یا Google Sheets باز می‌شوند. گزارش کامل: هر بلیت با ساعت ورود و ساعت دریافت هر پذیرایی.</p></section>
+<section><h3>📥 استخراج</h3>
+<div class="row">
+  <button onclick="exportFull()">گزارش کامل (CSV)</button>
+  <button class="o" onclick="exportSum()">خلاصه‌ی آمار (CSV)</button>
 </div>
+<div class="row" style="margin-top:6px">
+  <button onclick="exportFullPDF()">🖨 گزارش کامل PDF</button>
+  <button class="o" onclick="exportSumPDF()">🖨 خلاصه‌ی آمار PDF</button>
+</div>
+<p class="hint">فایل‌های CSV با Excel یا Google Sheets باز می‌شوند. نسخه‌ی PDF برای چاپ یا ارسال به مدیر مناسب است.</p></section>
+</div>
+
 <div id="tab-tix" style="display:none">
 <section id="lst"><div class="chips"><button data-f="all" class="on">همه</button><button data-f="in">وارد شده</button><button data-f="out">وارد نشده</button></div>
 <input id="q" placeholder="جستجو…" oninput="render()"><div id="list"></div></section>
@@ -87,30 +98,46 @@ nav a{flex:1;text-align:center;padding:9px 0 7px;font-size:12px;color:var(--mu);
 
 <div id="tab-bot" style="display:none">
 <section><h3>🤖 تنظیمات ربات رزرو</h3>
-<p class="hint">این تنظیمات برای «رویداد انتخاب‌شده» روی GitHub ذخیره می‌شود و ربات تلگرام همان را خودکار اعمال می‌کند؛ نیازی به ورود دستی در سرور نیست.</p>
+<p class="hint">این تنظیمات برای «رویداد انتخاب‌شده» روی GitHub ذخیره می‌شود و ربات تلگرام خودکار اعمال می‌کند.</p>
 <label class="ck"><input type="checkbox" id="b-on"> ثبت‌نام در ربات باز باشد</label>
 <div class="row"><div><span class="fl">قیمت هر بلیت (تومان)</span><input id="b-price" inputmode="numeric"></div><div><span class="fl">ظرفیت فروش ربات (نفر)</span><input id="b-cap" inputmode="numeric"></div></div>
-<div class="row"><div><span class="fl">حداکثر نفرات در هر سفارش</span><input id="b-max" inputmode="numeric"></div><div><span class="fl">مهلت ارسال فیش (ساعت)</span><input id="b-tmo" inputmode="decimal"></div></div>
+<div class="row"><div><span class="fl">حداکثر نفرات در هر سفارش</span><input id="b-max" inputmode="numeric"></div><div><span class="fl">مهلت ارسال فیش (دقیقه)</span><input id="b-tmo" inputmode="numeric"></div></div>
 <span class="fl">اطلاعات هویتی مشتری</span><select id="b-nid"><option value="strict">کد ملی معتبر (با بررسی الگوریتم)</option><option value="loose">هر عدد ۱۰ رقمی (بدون بررسی اعتبار)</option><option value="photo">عکس کارت ملی به‌جای کد ملی (ادمین تایید/رد می‌کند)</option></select>
 <span class="fl">شماره کارت / حساب‌ها (برای واریز)</span><textarea id="b-bank" style="direction:rtl;font-size:14px" placeholder="شماره کارت: ...&#10;شبا: ...&#10;به نام: ..."></textarea>
 <span class="fl">پیام خوش‌آمد (اختیاری؛ خالی = پیام پیش‌فرض)</span><textarea id="b-welcome" style="direction:rtl;font-size:14px;min-height:60px"></textarea></section>
-<section><h3>🍽 پذیرایی در ربات</h3><p class="hint"><b>همراه بلیت</b>: رایگان روی بلیت همه می‌آید. <b>انتخابی</b>: مشتری برای هر نفر انتخاب می‌کند و هزینه‌اش جدا حساب می‌شود. <b>غیرفعال</b>: در ربات نیست.</p><div id="b-sv"></div></section>
+<section><h3>🍽 پذیرایی در ربات</h3><p class="hint"><b>همراه بلیت</b>: رایگان روی بلیت همه می‌آید. <b>انتخابی</b>: مشتری برای هر نفر انتخاب می‌کند و هزینه‌اش جدا حساب می‌شود. برای هر پذیرایی می‌توانید یک نام دلخواه (مثلاً «جوجه کباب») بنویسید که روی بلیت و فاکتور نمایش داده می‌شود.</p><div id="b-sv"></div></section>
 <section><h3>📤 فایل پیکربندی سرور</h3><p class="hint">این اطلاعات فقط در همین گوشی نگه داشته می‌شود و در GitHub ذخیره نمی‌شود. در پایان یک فایل <b dir="ltr">config.json</b> می‌سازد که کنار <b dir="ltr">bot.py</b> در سرور می‌گذارید.</p>
 <span class="fl">توکن ربات تلگرام (از BotFather)</span><input id="c-tg" class="l cfg" type="password" autocomplete="off" placeholder="123456789:AA...">
 <span class="fl">آیدی عددی ادمین‌ها (با ویرگول جدا کنید)</span><input id="c-admins" class="l cfg" inputmode="numeric" placeholder="111111111,222222222">
-<span class="fl">پروکسی سرور (اختیاری)</span><input id="c-proxy" class="l cfg" placeholder="http://127.0.0.1:10809">
+<span class="fl">پروکسی سرور (اختیاری — http یا socks5)</span><input id="c-proxy" class="l cfg" placeholder="http://127.0.0.1:8080 یا socks5://127.0.0.1:1080">
 <span class="fl">توکن GitHub مخصوص ربات (خالی = همین توکن این برنامه)</span><input id="c-gt" class="l cfg" type="password" autocomplete="off" placeholder="github_pat_...">
 <button style="width:100%;margin-top:10px" onclick="exportCfg()">📤 ساخت و ارسال config.json</button>
-<p class="hint">⚠️ فایل شامل توکن‌هاست؛ فقط برای مسئول سرور بفرستید و بعد از انتقال از چت حذفش کنید. شناسه رویداد فعلی هم داخل آن است؛ اگر رویداد عوض شد، فایل را دوباره بسازید.</p></section>
+<p class="hint">⚠️ فایل شامل توکن‌هاست؛ فقط برای مسئول سرور بفرستید و بعد از انتقال از چت حذفش کنید.</p></section>
 </div>
 
 <div id="tab-set" style="display:none">
 <section><h3>📅 رویدادها</h3>
-<input id="ne-t" placeholder="نام رویداد جدید"><div class="row"><input id="ne-d" placeholder="تاریخ (مثلا ۱۴۰۵/۰۹/۳۰)"><input id="ne-h" placeholder="ساعت (مثلا ۲۰:۰۰)"></div>
-<button style="width:100%" onclick="makeEvent()">➕ ساخت رویداد</button>
+<input id="ne-t" placeholder="نام رویداد جدید">
+<label class="fl">تاریخ رویداد (شمسی)</label>
+<div id="ne-dp" class="dp"></div>
+<label class="fl">ساعت شروع</label>
+<input id="ne-h" type="time" value="20:00">
+<button style="width:100%;margin-top:8px" onclick="makeEvent()">➕ ساخت رویداد</button>
 <div id="evlist" style="margin-top:8px"></div>
 <button class="o" style="width:100%;margin-top:8px" onclick="purgeUnused()">🧹 پاک‌سازی رویدادهای بدون استفاده از GitHub</button>
-<p class="hint">«حذف» رویداد را از برنامه‌ها پنهان و بلیت‌هایش را باطل می‌کند ولی فایلش در GitHub می‌ماند. «پاک از GitHub» فایل را برای همیشه برمی‌دارد تا مخزن شلوغ نشود. پاک‌سازی گروهی، رویدادهای حذف‌شده یا بدون بلیت را (به جز رویداد انتخاب‌شده) پاک می‌کند. اگر ربات به رویدادی وصل است آن را پاک نکنید.</p></section>
+<p class="hint">«حذف» رویداد را از برنامه‌ها پنهان و بلیت‌هایش را باطل می‌کند ولی فایلش در GitHub می‌ماند. «پاک از GitHub» فایل را برای همیشه برمی‌دارد. پاک‌سازی گروهی، رویدادهای حذف‌شده یا بدون بلیت را (به جز رویداد انتخاب‌شده) پاک می‌کند. اگر ربات به رویدادی وصل است آن را پاک نکنید.</p></section>
+
+<section><h3>✏️ ویرایش رویداد انتخاب‌شده</h3>
+<div id="evinfo">
+  <label class="fl">تاریخ رویداد</label>
+  <div id="date-picker-wrap" class="dp"></div>
+  <label class="fl">ساعت رویداد</label>
+  <input id="time" type="time" onchange="metaChg()">
+  <label class="fl">قوانین و مقررات (اختیاری — روی بلیت چاپ می‌شود)</label>
+  <textarea id="rules" maxlength="500" style="direction:rtl;font-size:14px;min-height:90px" placeholder="مثلاً: ورود با بلیت فقط یک‌بار مجاز است. …" oninput="metaChg()"></textarea>
+  <button class="r" style="width:100%;margin-top:6px" onclick="delAll()">🧹 حذف همه‌ی بلیت‌های این رویداد</button>
+</div></section>
+
 <section><h3>🔐 اتصال و توکن</h3><p class="hint" id="conn"></p>
 <p class="hint">همین توکن را در برنامه‌ی صدور و برنامه‌ی کنترل هم وارد کنید. اگر توکن را در GitHub حذف کنید، همه‌ی برنامه‌ها خودکار قفل می‌شوند و اطلاعات از گوشی‌ها پاک می‌شود.</p>
 <div class="row"><button class="o" onclick="showTok()">👁 نمایش / کپی توکن</button><button class="r" onclick="doWipe()">🚪 خروج از این گوشی</button></div></section>
@@ -132,7 +159,41 @@ const cur=()=>{const e=active&&TK.S.data[active];return e&&!e.deleted?e:null};
 const hm=at=>new Date(at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
 function ago(t){if(!t)return'—';const s=Math.max(0,(Date.now()-t)/1000);if(s<60)return'چند ثانیه پیش';if(s<3600)return toFa(Math.floor(s/60))+' دقیقه پیش';if(s<86400)return toFa(Math.floor(s/3600))+' ساعت پیش';return toFa(Math.floor(s/86400))+' روز پیش'}
 
-/* ---------- ورود با توکن ---------- */
+/* ========== تاریخ شمسی انتخابی ========== */
+const PERSIAN_MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+function buildDatePicker(containerId, prefix, def, onChange){
+  const c = document.getElementById(containerId);
+  if(!c) return;
+  const cy = 1404;
+  let dy = cy, dm = 1, dd = 1;
+  if(def && /^\d{4}\/\d{1,2}\/\d{1,2}$/.test(def)){
+    const p = def.split('/').map(Number);
+    dy = p[0]; dm = p[1]; dd = p[2];
+  }
+  const yOpts = [];
+  for(let y=cy-1; y<=cy+3; y++) yOpts.push('<option value="'+y+'"'+(y===dy?' selected':'')+'>'+toFa(y)+'</option>');
+  const mOpts = PERSIAN_MONTHS.map((n,i)=>'<option value="'+(i+1)+'"'+(i+1===dm?' selected':'')+'>'+n+'</option>');
+  let dOpts = '';
+  for(let d=1; d<=31; d++) dOpts += '<option value="'+d+'"'+(d===dd?' selected':'')+'>'+toFa(d)+'</option>';
+  c.innerHTML = '<select id="'+prefix+'-y" style="flex:1">'+yOpts.join('')+'</select>'
+              + '<select id="'+prefix+'-m" style="flex:1">'+mOpts.join('')+'</select>'
+              + '<select id="'+prefix+'-d" style="flex:1">'+dOpts+'</select>';
+  if(onChange){
+    ['y','m','d'].forEach(x=>{
+      const el = document.getElementById(prefix+'-'+x);
+      if(el) el.addEventListener('change', onChange);
+    });
+  }
+}
+function readDatePicker(prefix){
+  const y = document.getElementById(prefix+'-y');
+  const m = document.getElementById(prefix+'-m');
+  const d = document.getElementById(prefix+'-d');
+  if(!y||!m||!d) return '';
+  return y.value+'/'+m.value+'/'+d.value;
+}
+
+/* ========== ورود با توکن ========== */
 function showLogin(msg){$('#app').style.display='none';$('#nav').style.display='none';$('#login').style.display='block';$('#st').textContent='';
  const m=$('#msg');if(msg){m.className='msg err';m.textContent='⛔ '+msg+' (اطلاعات از این گوشی پاک شد؛ توکن معتبر را دوباره وارد کنید)'}else{m.className='msg';m.textContent=''}}
 async function doLogin(){const m=$('#msg');m.className='msg';m.textContent='در حال بررسی…';$('#bgo').disabled=true;
@@ -146,11 +207,11 @@ function enterApp(){$('#login').style.display='none';$('#nav').style.display='fl
 function updStatus(s,m){const n=TK.S.dirty.size,mp={ok:'🟢 همگام',syncing:'🟡 در حال ارسال…',offline:'🔴 آفلاین',auth:'⛔ '+m,error:'🟠 '+m,idle:'⏳'};
  $('#st').textContent=(mp[s]||s)+(n&&s!=='ok'?' ('+toFa(n)+' در انتظار)':'')}
 
-/* ---------- رویدادها ---------- */
+/* ========== رویدادها ========== */
 function autoSel(){if(!cur()){const L=TK.events();active=L.length?L[L.length-1].eid:null;TK.LS('tk-active',active)}}
-function selEvent(id){if(TK.S.data[id]){active=id;TK.LS('tk-active',id);render()}}
+function selEvent(id){if(TK.S.data[id]){active=id;TK.LS('tk-active',id);render();if(tab==='set')fillEventMeta(cur())}}
 
-/* ---------- لغو ورود ---------- */
+/* ========== لغو ورود ========== */
 async function resetEntry(id){const e=cur();if(e&&await ask('ورودِ ثبت‌شده‌ی این بلیت لغو شود تا دوباره بتواند وارد شود؟')){TK.resetEntry(e.eid,id);render()}}
 async function resetAll(){const e=cur();if(!e)return;const n=TK.entryMap(e.eid).size;if(!n)return toast('بلیتِ خوانده‌شده‌ای وجود ندارد');
  if(!await ask('همه‌ی '+toFa(n)+' بلیت خوانده‌شده‌ی رویداد «'+e.title+'» دوباره «خوانده‌نشده» شوند؟'))return;TK.resetAll(e.eid);render();toast('همه‌ی ورودها لغو شد')}
@@ -160,6 +221,8 @@ let openDev={},openSv={};
 const dlCsv=(name,rows)=>{const b=new Blob(['\ufeff'+rows.map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 const hms=at=>at?new Date(at).toLocaleTimeString('en-GB'):'';
 const svUsed=e=>{const s=new Set(e.svc||[]);TK.tickets(e).forEach(t=>TK.svOf(t,e).forEach(k=>s.add(k)));return TK.SERVICES.filter(x=>s.has(x.k))};
+
+/* ========== خروجی CSV ========== */
 function exportFull(){const e=cur();if(!e)return toast('رویدادی انتخاب نشده');const E=TK.entryMap(e.eid),S=svUsed(e),SM=S.map(s=>TK.serveMap(e.eid,s.k));
  const rows=[['ردیف','نام','نام خانوادگی','کد ملی','شماره بلیت','ساعت ورود','دستگاه ورود',...S.flatMap(s=>[s.n+' (ساعت)',s.n+' (دستگاه)'])]];
  TK.tickets(e).forEach((t,i)=>{const x=E.get(t.id);rows.push([i+1,t.fn,t.ln,t.nid,t.id.toUpperCase(),x?hms(x.at):'',x?x.name:'',...S.flatMap((s,j)=>{if(!TK.svOf(t,e).includes(s.k))return['ندارد','']; const y=SM[j].get(t.id);return[y?hms(y.at):'',y?y.name:'']})])});
@@ -168,20 +231,101 @@ function exportSum(){const e=cur();if(!e)return toast('رویدادی انتخا
  svUsed(e).forEach(s=>{const el=TK.eligible(e,s.k),M=TK.serveMap(e.eid,s.k),u=el.filter(t=>M.has(t.id)).length;rows.push([s.n,el.length,u,el.length-u])});
  rows.push([],['دستگاه کنترل پذیرایی','نوع','تعداد ثبت‌شده']);TK.devices().filter(d=>d.kind==='food').forEach(d=>{const c=TK.devServeCounts(e.eid,d.dev);Object.keys(c).forEach(k=>rows.push([d.name,TK.svName(k),c[k]]))});
  dlCsv('خلاصه-آمار-'+e.title+'.csv',rows)}
-function renderFood(e){if(!e){$('#fcards').innerHTML='<div class="empty">رویدادی انتخاب نشده</div>';return}
- $('#fcards').innerHTML=svUsed(e).map(s=>{const el=TK.eligible(e,s.k),M=TK.serveMap(e.eid,s.k),u=el.filter(t=>M.has(t.id)).length,o=openSv[s.k],pc=el.length?Math.round(u*100/el.length):0;
-  let body='';if(o){const sv=el.filter(t=>M.has(t.id)).sort((a,b)=>M.get(b.id).at-M.get(a.id).at),rm=el.filter(t=>!M.has(t.id));
-   body='<div style="background:#f8fafc;border-radius:10px;padding:6px 10px;margin:2px 0 8px"><b style="font-size:13px">✅ سرو شده ('+toFa(sv.length)+')</b>'+(sv.map(t=>{const x=M.get(t.id);return `<div class="t"><div class="nm"><b>${esc(t.fn)} ${esc(t.ln)}</b><small>${esc(x.name)}</small></div><span class="bd in">${hm(x.at)}</span></div>`}).join('')||'<div class="empty">هنوز کسی نگرفته</div>')+'<b style="font-size:13px;display:block;margin-top:8px">⏳ باقی‌مانده ('+toFa(rm.length)+')</b>'+(rm.map(t=>`<div class="t"><div class="nm"><b>${esc(t.fn)} ${esc(t.ln)}</b><small>${esc(toFa(t.nid))}</small></div><span class="bd out">نگرفته</span></div>`).join('')||'<div class="empty">همه گرفته‌اند</div>')+'</div>'}
-  return `<div data-sv="${s.k}" style="cursor:pointer;padding:8px 2px;border-bottom:1px solid var(--ln)"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:16px">${s.i} ${s.n}</b><span style="color:${s.c};font-weight:bold">${toFa(u)} / ${toFa(el.length)}</span><span>${o?'▲':'▼'}</span></div><div class="bar"><i style="width:${pc}%;background:${s.c}"></i></div></div>`+body}).join('')||'<div class="empty">برای این رویداد پذیرایی تعریف نشده</div>';
- const FD=TK.devices().filter(d=>d.kind==='food');$('#fonl').textContent=toFa(FD.filter(d=>d.online).length);$('#fonl2').textContent=FD.length?'آنلاین از '+toFa(FD.length)+' دستگاه پذیرایی':'هنوز دستگاه پذیرایی متصل نشده';
- $('#fdevs').innerHTML=FD.map(d=>{const c=TK.devServeCounts(e.eid,d.dev);return `<div class="dv"><span class="dot ${d.online?'on':''}"></span><div class="nm"><b>${esc(d.name)}</b><small>${d.online?'آنلاین':'آخرین اتصال: '+ago(d.seen)}${d.act?' · '+esc(d.act):''}</small><small>${Object.keys(c).map(k=>TK.svName(k)+': '+toFa(c[k])).join(' · ')||'—'}</small></div></div>`}).join('')}
-$('#fcards').onclick=ev=>{const d=ev.target.closest('[data-sv]');if(d){openSv[d.dataset.sv]=!openSv[d.dataset.sv];render()}};
 
+/* ========== خروجی PDF ========== */
+function printHTML(html){
+  const w = window.open('', '_blank', 'width=900,height=700');
+  if(!w){ return toast('پنجره‌ی جدید مسدود شد. لطفاً pop-up را مجاز کنید.'); }
+  w.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"><title>گزارش</title><style>'
+    + 'body{font-family:Tahoma,Arial;direction:rtl;padding:20px;line-height:1.6;color:#111}'
+    + 'h2{margin:0 0 8px;font-size:18px}h3{margin:16px 0 8px;font-size:15px}'
+    + '.meta{font-size:13px;color:#555;margin-bottom:12px}'
+    + 'table{width:100%;border-collapse:collapse;margin:10px 0}'
+    + 'th,td{border:1px solid #999;padding:6px;text-align:right;font-size:12px}'
+    + 'th{background:#eee;font-weight:bold}'
+    + '.num{font-family:monospace}'
+    + '@media print{@page{size:A4;margin:12mm}body{padding:0}}'
+    + '</style></head><body>'+html+'</body></html>');
+  w.document.close();
+  setTimeout(()=>{ try{ w.focus(); w.print(); }catch(e){} }, 500);
+}
 
-/* ---------- رویدادها (ساخت / حذف / پاک‌سازی) ---------- */
-function makeEvent(){const t=$('#ne-t').value.trim();if(!t)return toast('نام رویداد را بنویسید');
- const eid=TK.newEvent({title:t,date:fa2en($('#ne-d').value.trim()),time:fa2en($('#ne-h').value.trim())});active=eid;TK.LS('tk-active',eid);
- ['#ne-t','#ne-d','#ne-h'].forEach(i=>$(i).value='');toast('رویداد ساخته شد');render()}
+function exportFullPDF(){
+  const e=cur(); if(!e) return toast('رویدادی انتخاب نشده');
+  const E=TK.entryMap(e.eid), S=svUsed(e), SM=S.map(s=>TK.serveMap(e.eid,s.k));
+  let html = '<h2>گزارش کامل بلیت‌ها — '+esc(e.title)+'</h2>'
+    + '<div class="meta">تاریخ: '+esc(toFa(e.date||'-'))+' | ساعت: '+esc(toFa(e.time||'-'))+'</div>'
+    + '<table><thead><tr>'
+    + '<th>#</th><th>نام</th><th>نام خانوادگی</th><th>کد ملی</th><th>شماره بلیت</th>'
+    + '<th>ساعت ورود</th><th>دستگاه</th>'
+    + S.map(s=>'<th>'+esc(s.n)+'</th>').join('')
+    + '</tr></thead><tbody>';
+  TK.tickets(e).forEach((t,i)=>{
+    const x = E.get(t.id);
+    html += '<tr>'
+      + '<td>'+toFa(i+1)+'</td>'
+      + '<td>'+esc(t.fn)+'</td>'
+      + '<td>'+esc(t.ln)+'</td>'
+      + '<td class="num">'+esc(toFa(t.nid))+'</td>'
+      + '<td class="num" dir="ltr">'+esc(t.id.toUpperCase())+'</td>'
+      + '<td>'+ (x ? hm(x.at) : '—') +'</td>'
+      + '<td>'+ (x ? esc(x.name) : '—') +'</td>'
+      + S.map((s,j)=>{
+          if(!TK.svOf(t,e).includes(s.k)) return '<td>—</td>';
+          const y = SM[j].get(t.id);
+          return '<td>'+ (y ? hm(y.at) : '—') +'</td>';
+        }).join('')
+      + '</tr>';
+  });
+  html += '</tbody></table>';
+  printHTML(html);
+}
+
+function exportSumPDF(){
+  const e=cur(); if(!e) return toast('رویدادی انتخاب نشده');
+  const T=TK.tickets(e), E=TK.entryMap(e.eid);
+  let html = '<h2>خلاصه‌ی آمار — '+esc(e.title)+'</h2>'
+    + '<div class="meta">تاریخ: '+esc(toFa(e.date||'-'))+' | ساعت: '+esc(toFa(e.time||'-'))+'</div>'
+    + '<table>'
+    + '<tr><th>کل بلیت‌ها</th><td>'+toFa(T.length)+'</td></tr>'
+    + '<tr><th>وارد شده</th><td>'+toFa(E.size)+'</td></tr>'
+    + '<tr><th>وارد نشده</th><td>'+toFa(T.length - E.size)+'</td></tr>'
+    + '</table>'
+    + '<h3>پذیرایی</h3>'
+    + '<table><thead><tr><th>پذیرایی</th><th>مجاز</th><th>سرو شده</th><th>باقی‌مانده</th></tr></thead><tbody>';
+  svUsed(e).forEach(s=>{
+    const el = TK.eligible(e,s.k), M = TK.serveMap(e.eid,s.k);
+    const u = el.filter(t=>M.has(t.id)).length;
+    html += '<tr><td>'+esc(s.n)+'</td><td>'+toFa(el.length)+'</td><td>'+toFa(u)+'</td><td>'+toFa(el.length-u)+'</td></tr>';
+  });
+  html += '</tbody></table>';
+  html += '<h3>دستگاه‌های کنترل پذیرایی</h3>'
+       + '<table><thead><tr><th>دستگاه</th><th>پذیرایی</th><th>تعداد</th></tr></thead><tbody>';
+  TK.devices().filter(d=>d.kind==='food').forEach(d=>{
+    const c = TK.devServeCounts(e.eid,d.dev);
+    const keys = Object.keys(c);
+    if(!keys.length){ html += '<tr><td>'+esc(d.name)+'</td><td>—</td><td>۰</td></tr>'; return; }
+    keys.forEach(k=>{
+      html += '<tr><td>'+esc(d.name)+'</td><td>'+esc(TK.svName(k))+'</td><td>'+toFa(c[k])+'</td></tr>';
+    });
+  });
+  html += '</tbody></table>';
+  printHTML(html);
+}
+
+/* ========== رویدادها (ساخت / حذف / پاک‌سازی) ========== */
+function makeEvent(){
+  const t = $('#ne-t').value.trim();
+  if(!t) return toast('نام رویداد را بنویسید');
+  const date = readDatePicker('ne-dp') || '1404/1/1';
+  const time = fa2en($('#ne-h').value.trim()) || '20:00';
+  const eid = TK.newEvent({title: t, date, time});
+  active = eid; TK.LS('tk-active', eid);
+  $('#ne-t').value = '';
+  toast('رویداد ساخته شد');
+  render();
+}
+
 async function delEv(eid){const e=TK.S.data[eid];if(!e||!await ask('رویداد «'+e.title+'» حذف شود؟\nهمه‌ی بلیت‌های آن باطل می‌شوند.'))return;TK.delEvent(eid);if(active===eid)active=null;render()}
 async function purgeEv(eid){const e=TK.S.data[eid];if(!e)return;const n=TK.tickets(e).length;
  if(!await ask('رویداد «'+e.title+'» برای همیشه از GitHub پاک شود؟'+(n?'\n⚠️ '+toFa(n)+' بلیت فعال دارد و همه باطل می‌شوند.':'')+'\nاگر ربات به این رویداد وصل است از کار می‌افتد.'))return;
@@ -192,24 +336,69 @@ async function purgeUnused(){const L=TK.allEvents().filter(e=>e.eid!==active&&(e
  let ok=0;for(const e of L){try{await TK.purgeEvent(e.eid);ok++}catch(x){toast('خطا: '+(x.message||x));break}}toast(toFa(ok)+' رویداد پاک شد');render()}
 function renderSet(){const L=TK.allEvents();
  $('#evlist').innerHTML=L.map(e=>{const n=e.deleted?0:TK.tickets(e).length;
-  return `<div class="evr"><div class="nm"><b>${esc(e.title)}${e.eid===active?' ✅':''}</b><small>${e.date?esc(toFa(e.date))+' · ':''}${e.deleted?'حذف‌شده':toFa(n)+' بلیت'} · <span dir="ltr">${esc(e.eid)}</span></small></div>${e.deleted?'':`<button class="g sm" data-ev="del" data-id="${esc(e.eid)}">حذف</button>`}<button class="r sm" data-ev="purge" data-id="${esc(e.eid)}">پاک از GitHub</button></div>`}).join('')||'<div class="empty">رویدادی وجود ندارد</div>'}
+  return '<div class="evr"><div class="nm"><b>'+esc(e.title)+(e.eid===active?' ✅':'')+'</b><small>'+(e.date?esc(toFa(e.date))+' · ':'')+(e.deleted?'حذف‌شده':toFa(n)+' بلیت')+' · <span dir="ltr">'+esc(e.eid)+'</span></small></div>'+(e.deleted?'':'<button class="g sm" data-ev="del" data-id="'+esc(e.eid)+'">حذف</button>')+'<button class="r sm" data-ev="purge" data-id="'+esc(e.eid)+'">پاک از GitHub</button></div>'}).join('')||'<div class="empty">رویدادی وجود ندارد</div>'}
 $('#evlist').onclick=ev=>{const b=ev.target.closest('[data-ev]');if(!b)return;b.dataset.ev==='del'?delEv(b.dataset.id):purgeEv(b.dataset.id)};
 
-/* ---------- تنظیمات ربات ---------- */
-const BOT_DEF={on:true,cap:100,price:0,max:10,tmo:3,nid:'strict',bank:'',welcome:'',sv:{}};
+/* ========== تنظیمات ربات ========== */
+const BOT_DEF={on:true,cap:100,price:0,max:10,tmo:30,nid:'strict',bank:'',welcome:'',sv:{}};
 const botOf=e=>Object.assign({},BOT_DEF,e&&e.bot||{});
 const cfgGet=()=>TK.LS('tk-botcfg')||{};
 let botKey='',cfgInit=false;
-function svRows(b){return TK.SERVICES.map(s=>{const v=(b.sv||{})[s.k]||{m:'off',p:0};
- return `<div class="svr"><b>${s.i} ${s.n}</b><select id="bsm-${s.k}"><option value="off" ${v.m==='inc'||v.m==='opt'?'':'selected'}>غیرفعال</option><option value="inc" ${v.m==='inc'?'selected':''}>همراه بلیت (رایگان)</option><option value="opt" ${v.m==='opt'?'selected':''}>انتخابی با قیمت</option></select><input id="bsp-${s.k}" inputmode="numeric" placeholder="تومان" style="display:${v.m==='opt'?'':'none'}" value="${v.m==='opt'?v.p:''}"></div>`}).join('')}
+function svRows(b){
+  return TK.SERVICES.map(s=>{
+    const v=(b.sv||{})[s.k]||{m:'off',p:0,name:''};
+    return '<div class="svr">'
+      + '<b>'+s.i+' '+s.n+'</b>'
+      + '<select id="bsm-'+s.k+'">'
+      +   '<option value="off"'+(v.m==='inc'||v.m==='opt'?'':' selected')+'>غیرفعال</option>'
+      +   '<option value="inc"'+(v.m==='inc'?' selected':'')+'>همراه بلیت (رایگان)</option>'
+      +   '<option value="opt"'+(v.m==='opt'?' selected':'')+'>انتخابی با قیمت</option>'
+      + '</select>'
+      + '<input id="bsp-'+s.k+'" inputmode="numeric" placeholder="تومان" style="display:'+(v.m==='opt'?'':'none')+';width:110px" value="'+(v.m==='opt'?v.p:'')+'">'
+      + '<input id="bsn-'+s.k+'" placeholder="نام سفارشی (مثلاً جوجه کباب)" style="width:100%;margin-top:4px;font-size:13px" value="'+esc(v.name||'')+'">'
+      + '</div>';
+  }).join('')
+}
 function fillBot(e){if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#tab-bot'))return;
  const k=e?e.eid+'|'+(e.mu||0):'';if(k===botKey&&cfgInit)return;botKey=k;const b=botOf(e);
- $('#b-on').checked=!!b.on;$('#b-price').value=b.price||'';$('#b-cap').value=b.cap||'';$('#b-max').value=b.max||'';$('#b-tmo').value=b.tmo||'';$('#b-nid').value=b.nid;$('#b-bank').value=b.bank||'';$('#b-welcome').value=b.welcome||'';$('#b-sv').innerHTML=svRows(b);
+ $('#b-on').checked=!!b.on;
+ $('#b-price').value=b.price||'';
+ $('#b-cap').value=b.cap||'';
+ $('#b-max').value=b.max||'';
+ $('#b-tmo').value=b.tmo||30;
+ $('#b-nid').value=b.nid;
+ $('#b-bank').value=b.bank||'';
+ $('#b-welcome').value=b.welcome||'';
+ $('#b-sv').innerHTML=svRows(b);
  if(!cfgInit){const c=cfgGet();$('#c-tg').value=c.tg||'';$('#c-admins').value=c.admins||'';$('#c-proxy').value=c.px||'';$('#c-gt').value=c.gt||'';cfgInit=true}}
-function collectBot(){const n=id=>parseInt(fa2en($(id).value).replace(/[^\d]/g,''))||0,sv={};
- TK.SERVICES.forEach(s=>{const m=$('#bsm-'+s.k)?$('#bsm-'+s.k).value:'off';if(m!=='off')sv[s.k]={m,p:m==='opt'?n('#bsp-'+s.k):0}});
- return{on:$('#b-on').checked,cap:n('#b-cap'),price:n('#b-price'),max:Math.max(1,n('#b-max')),tmo:parseFloat(fa2en($('#b-tmo').value))||3,nid:$('#b-nid').value,bank:$('#b-bank').value.trim(),welcome:$('#b-welcome').value.trim(),sv}}
-function saveBot(){const e=cur();if(!e)return toast('اول یک رویداد انتخاب کنید');TK.setMeta(e.eid,{bot:collectBot()});toast('ذخیره شد')}
+function collectBot(){
+  const n=id=>parseInt(fa2en($(id).value).replace(/[^\d]/g,''))||0, sv={};
+  TK.SERVICES.forEach(s=>{
+    const m=$('#bsm-'+s.k)?$('#bsm-'+s.k).value:'off';
+    if(m!=='off'){
+      const nmEl=$('#bsn-'+s.k);
+      sv[s.k]={m, p:m==='opt'?n('#bsp-'+s.k):0, name:nmEl?nmEl.value.trim():''};
+    }
+  });
+  return{
+    on:$('#b-on').checked,
+    cap:n('#b-cap'),
+    price:n('#b-price'),
+    max:Math.max(1,n('#b-max')),
+    tmo:Math.max(1,parseInt(fa2en($('#b-tmo').value))||30),
+    nid:$('#b-nid').value,
+    bank:$('#b-bank').value.trim(),
+    welcome:$('#b-welcome').value.trim(),
+    sv
+  };
+}
+function saveBot(){
+  const e=cur();if(!e)return toast('اول یک رویداد انتخاب کنید');
+  const b=collectBot();
+  const activeKeys=Object.keys(b.sv).filter(k=>b.sv[k].m==='inc'||b.sv[k].m==='opt');
+  TK.setMeta(e.eid,{bot:b, svc:activeKeys});
+  toast('ذخیره شد');
+}
 function saveCfg(){TK.LS('tk-botcfg',{tg:$('#c-tg').value.trim(),admins:$('#c-admins').value.trim(),px:$('#c-proxy').value.trim(),gt:$('#c-gt').value.trim()})}
 $('#tab-bot').addEventListener('change',ev=>{const t=ev.target;if(t.classList.contains('cfg'))return saveCfg();
  if(t.id&&t.id.startsWith('bsm-')){$('#bsp-'+t.id.slice(4)).style.display=t.value==='opt'?'':'none'}saveBot()});
@@ -217,39 +406,94 @@ async function exportCfg(){const e=cur();if(!e)return toast('اول یک روی�
  if(!/^\d{6,}:[\w-]{30,}$/.test(tg))return toast('توکن ربات تلگرام درست وارد نشده');
  const ids=(c.admins||'').split(/[\s,،]+/).map(fa2en).filter(x=>/^\d{5,}$/.test(x)).map(Number);if(!ids.length)return toast('آیدی عددی حداقل یک ادمین را وارد کنید');
  const cr=TK.S.creds,gt=(c.gt||'').trim()||cr.t,px=(c.px||'').trim();
- if(px&&!/^(https?|socks5h?):\/\/\S+$/.test(px))return toast('آدرس پروکسی درست نیست. مثال: http://127.0.0.1:10809');
+ if(px&&!/^(https?|socks5h?):\/\/\S+$/.test(px))return toast('آدرس پروکسی درست نیست. مثال: http://127.0.0.1:8080 یا socks5://127.0.0.1:1080');
  if(!await ask('فایل شامل توکن ربات و توکن GitHub است. فقط برای مسئول سرور بفرستید. ادامه؟'))return;
  const cfg={telegram_token:tg,admin_ids:ids,github_token:gt,github_owner:cr.o,github_repo:cr.r,event_id:e.eid,event_title:e.title,proxy:px,settings:collectBot()};
  const f=new File([JSON.stringify(cfg,null,2)],'config.json',{type:'application/json'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'config.json'});return}}catch(x){if(x.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download='config.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('config.json دانلود شد')}
 
-/* ---------- نمایش ---------- */
-function setTab(t){tab=t;['mon','food','tix','bot','set'].forEach(x=>{$('#tab-'+x).style.display=x===t?'':'none'});document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));
- $('#evbar').style.display=t==='set'?'none':'';render()}
+/* ========== ویرایش متای رویداد (تاریخ/ساعت/قوانین) ========== */
+let metaTimer=null;
+function metaChg(){
+  clearTimeout(metaTimer);
+  metaTimer=setTimeout(()=>{
+    const e=cur(); if(!e) return;
+    const d = readDatePicker('date-picker') || e.date || '';
+    const t = ($('#time').value||'').trim() || e.time || '';
+    const r = ($('#rules').value||'').trim();
+    const upd = {};
+    if(d && d !== (e.date||'')) upd.date = d;
+    if(t && t !== (e.time||'')) upd.time = t;
+    if(r !== (e.rules||'')) upd.rules = r;
+    if(Object.keys(upd).length) TK.setMeta(e.eid, upd);
+  }, 500);
+}
+function fillEventMeta(e){
+  if(!e) return;
+  // build or update date picker
+  if(!document.getElementById('date-picker-y')){
+    buildDatePicker('date-picker-wrap', 'date-picker', e.date || '1404/1/1', metaChg);
+  } else {
+    const parts = (e.date||'1404/1/1').split('/').map(Number);
+    if(parts.length===3){
+      const yEl=document.getElementById('date-picker-y'); if(yEl) yEl.value = parts[0];
+      const mEl=document.getElementById('date-picker-m'); if(mEl) mEl.value = parts[1];
+      const dEl=document.getElementById('date-picker-d'); if(dEl) dEl.value = parts[2];
+    }
+  }
+  if($('#time')) $('#time').value = e.time || '20:00';
+  if($('#rules')) $('#rules').value = e.rules || '';
+}
+
+/* ========== نمایش ========== */
+function setTab(t){
+  tab=t;
+  ['mon','food','tix','bot','set'].forEach(x=>{$('#tab-'+x).style.display=x===t?'':'none'});
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));
+  $('#evbar').style.display=t==='set'?'none':'';
+  render();
+  if(t==='set') fillEventMeta(cur());
+}
 $('#nav').onclick=e=>{const a=e.target.closest('a');if(a)setTab(a.dataset.t)};
 document.querySelector('.chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;document.querySelectorAll('.chips button').forEach(x=>x.classList.toggle('on',x===b));render()};
-function render(){if($('#app').style.display==='none')return;autoSel();const sel=$('#evsel'),L=TK.events(),e=cur();
- sel.innerHTML=L.map(x=>`<option value="${esc(x.eid)}" ${e&&x.eid===e.eid?'selected':''}>${esc(x.title)}${x.date?' — '+esc(toFa(x.date)):''}</option>`).join('')||'<option>— رویدادی وجود ندارد —</option>';
- sel.disabled=!L.length;
- const M=e?TK.entryMap(e.eid):new Map(),T=TK.tickets(e),u=T.filter(t=>M.has(t.id)).length;
- $('#s1').textContent=toFa(T.length);$('#s2').textContent=toFa(u);$('#s3').textContent=toFa(T.length-u);$('#pb').style.width=(T.length?Math.round(u*100/T.length):0)+'%'; /* دستگاه‌های کنترل */
- const D=TK.devices().filter(d=>d.kind!=='food'),on=D.filter(d=>d.online);$('#onl').textContent=toFa(on.length);$('#onl2').textContent=D.length?'آنلاین از '+toFa(D.length)+' دستگاه کنترل':'هنوز دستگاه کنترلی متصل نشده';
- const per={};M.forEach(x=>{per[x.dev]=(per[x.dev]||0)+1});
- $('#devs').innerHTML=D.map(d=>{const L=e?TK.devEntries(e.eid,d.dev):[],o=openDev[d.dev];
-  return `<div class="dv" data-dev="${esc(d.dev)}" style="cursor:pointer"><span class="dot ${d.online?'on':''}"></span><div class="nm"><b>${esc(d.name)}</b><small>${d.online?'آنلاین':'آخرین اتصال: '+ago(d.seen)}${d.act?' · '+esc(d.act):''}</small></div><small style="text-align:left">✅ ${toFa(L.length)} · ⚠️ ${toFa(d.st.dup||0)} · ❌ ${toFa(d.st.bad||0)} ${o?'▲':'▼'}</small></div>`+
-  (o?`<div style="background:#f8fafc;border-radius:10px;padding:6px 10px;margin:2px 0 8px">`+(L.length?L.map(x=>`<div class="t"><div class="nm"><b>${esc(x.t.fn)} ${esc(x.t.ln)}</b><small>${esc(toFa(x.t.nid))}</small></div><span class="bd in">${hm(x.at)}</span></div>`).join('')+`<button class="r sm" style="width:100%;margin-top:6px" data-reset="${esc(d.dev)}">↩︎ لغو ورودهای این دستگاه</button>`:'<div class="empty">این دستگاه هنوز بلیتی نخوانده</div>')+`</div>`:'')}).join('');
- /* آخرین ورودها */
- const R=[...M.entries()].sort((a,b)=>b[1].at-a[1].at).slice(0,10);
- $('#recent').innerHTML=R.map(([id,x])=>{const t=e.tickets[id];return `<div class="t"><div class="nm"><b>${esc(t.fn)} ${esc(t.ln)}</b><small>${esc(x.name)}</small></div><span class="bd in">${hm(x.at)}</span></div>`}).join('')||'<div class="empty">هنوز کسی وارد نشده</div>';
- /* لیست بلیت‌ها */
- const q=nz($('#q').value.trim());
- const F=T.filter(t=>(!q||nz(t.fn+' '+t.ln+t.nid).includes(q))&&(filt==='all'||(filt==='in')===M.has(t.id)));
- $('#list').innerHTML=F.map(t=>{const x=M.get(t.id);return `<div class="t"><div class="nm"><b>${esc(t.fn)} ${esc(t.ln)}</b><small>${esc(toFa(t.nid))}</small></div>${x?`<span class="bd in">✅ ${hm(x.at)}</span>`:'<span class="bd out">وارد نشده</span>'}${x?`<button class="g sm" data-a="reset" data-id="${esc(t.id)}">↩︎</button>`:''}</div>`}).join('')||'<div class="empty">'+(T.length?'موردی پیدا نشد':'بلیتی ثبت نشده')+'</div>';
- renderFood(e);if(tab==='bot')fillBot(e);if(tab==='set')renderSet();updStatus(TK.S.status,TK.S.msg)}
+
+function renderFood(e){if(!e){$('#fcards').innerHTML='<div class="empty">رویدادی انتخاب نشده</div>';return}
+ $('#fcards').innerHTML=svUsed(e).map(s=>{const el=TK.eligible(e,s.k),M=TK.serveMap(e.eid,s.k),u=el.filter(t=>M.has(t.id)).length,o=openSv[s.k],pc=el.length?Math.round(u*100/el.length):0;
+  let body='';if(o){const sv=el.filter(t=>M.has(t.id)).sort((a,b)=>M.get(b.id).at-M.get(a.id).at),rm=el.filter(t=>!M.has(t.id));
+   body='<div style="background:#f8fafc;border-radius:10px;padding:6px 10px;margin:2px 0 8px"><b style="font-size:13px">✅ سرو شده ('+toFa(sv.length)+')</b>'+(sv.map(t=>{const x=M.get(t.id);return '<div class="t"><div class="nm"><b>'+esc(t.fn)+' '+esc(t.ln)+'</b><small>'+esc(x.name)+'</small></div><span class="bd in">'+hm(x.at)+'</span></div>'}).join('')||'<div class="empty">هنوز کسی نگرفته</div>')+'<b style="font-size:13px;display:block;margin-top:8px">⏳ باقی‌مانده ('+toFa(rm.length)+')</b>'+(rm.map(t=>'<div class="t"><div class="nm"><b>'+esc(t.fn)+' '+esc(t.ln)+'</b><small>'+esc(toFa(t.nid))+'</small></div><span class="bd out">نگرفته</span></div>').join('')||'<div class="empty">همه گرفته‌اند</div>')+'</div>'}
+  return '<div data-sv="'+s.k+'" style="cursor:pointer;padding:8px 2px;border-bottom:1px solid var(--ln)"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:16px">'+s.i+' '+s.n+'</b><span style="color:'+s.c+';font-weight:bold">'+toFa(u)+' / '+toFa(el.length)+'</span><span>'+(o?'▲':'▼')+'</span></div><div class="bar"><i style="width:'+pc+'%;background:'+s.c+'"></i></div></div>'+body}).join('')||'<div class="empty">برای این رویداد پذیرایی تعریف نشده</div>';
+ const FD=TK.devices().filter(d=>d.kind==='food');$('#fonl').textContent=toFa(FD.filter(d=>d.online).length);$('#fonl2').textContent=FD.length?'آنلاین از '+toFa(FD.length)+' دستگاه پذیرایی':'هنوز دستگاه پذیرایی متصل نشده';
+ $('#fdevs').innerHTML=FD.map(d=>{const c=TK.devServeCounts(e.eid,d.dev);return '<div class="dv"><span class="dot '+(d.online?'on':'')+'"></span><div class="nm"><b>'+esc(d.name)+'</b><small>'+(d.online?'آنلاین':'آخرین اتصال: '+ago(d.seen))+(d.act?' · '+esc(d.act):'')+'</small><small>'+(Object.keys(c).map(k=>TK.svName(k)+': '+toFa(c[k])).join(' · ')||'—')+'</small></div></div>'}).join('')}
+$('#fcards').onclick=ev=>{const d=ev.target.closest('[data-sv]');if(d){openSv[d.dataset.sv]=!openSv[d.dataset.sv];render()}};
+
+function render(){
+  if($('#app').style.display==='none')return;
+  autoSel();
+  const sel=$('#evsel'),L=TK.events(),e=cur();
+  sel.innerHTML=L.map(x=>'<option value="'+esc(x.eid)+'" '+(e&&x.eid===e.eid?'selected':'')+'>'+esc(x.title)+(x.date?' — '+esc(toFa(x.date)):'')+'</option>').join('')||'<option>— رویدادی وجود ندارد —</option>';
+  sel.disabled=!L.length;
+  const M=e?TK.entryMap(e.eid):new Map(),T=TK.tickets(e),u=T.filter(t=>M.has(t.id)).length;
+  $('#s1').textContent=toFa(T.length);$('#s2').textContent=toFa(u);$('#s3').textContent=toFa(T.length-u);
+  $('#pb').style.width=(T.length?Math.round(u*100/T.length):0)+'%';
+  const D=TK.devices().filter(d=>d.kind!=='food'),on=D.filter(d=>d.online);
+  $('#onl').textContent=toFa(on.length);
+  $('#onl2').textContent=D.length?'آنلاین از '+toFa(D.length)+' دستگاه کنترل':'هنوز دستگاه کنترلی متصل نشده';
+  $('#devs').innerHTML=D.map(d=>{const L=e?TK.devEntries(e.eid,d.dev):[],o=openDev[d.dev];
+   return '<div class="dv" data-dev="'+esc(d.dev)+'" style="cursor:pointer"><span class="dot '+(d.online?'on':'')+'"></span><div class="nm"><b>'+esc(d.name)+'</b><small>'+(d.online?'آنلاین':'آخرین اتصال: '+ago(d.seen))+(d.act?' · '+esc(d.act):'')+'</small></div><small style="text-align:left">✅ '+toFa(L.length)+' · ⚠️ '+toFa(d.st.dup||0)+' · ❌ '+toFa(d.st.bad||0)+' '+(o?'▲':'▼')+'</small></div>'
+    +(o?'<div style="background:#f8fafc;border-radius:10px;padding:6px 10px;margin:2px 0 8px">'+(L.length?L.map(x=>'<div class="t"><div class="nm"><b>'+esc(x.t.fn)+' '+esc(x.t.ln)+'</b><small>'+esc(toFa(x.t.nid))+'</small></div><span class="bd in">'+hm(x.at)+'</span></div>').join('')+'<button class="r sm" style="width:100%;margin-top:6px" data-reset="'+esc(d.dev)+'">↩︎ لغو ورودهای این دستگاه</button>':'<div class="empty">این دستگاه هنوز بلیتی نخوانده</div>')+'</div>':'')}).join('');
+  const R=[...M.entries()].sort((a,b)=>b[1].at-a[1].at).slice(0,10);
+  $('#recent').innerHTML=R.map(([id,x])=>{const t=e.tickets[id];return '<div class="t"><div class="nm"><b>'+esc(t.fn)+' '+esc(t.ln)+'</b><small>'+esc(x.name)+'</small></div><span class="bd in">'+hm(x.at)+'</span></div>'}).join('')||'<div class="empty">هنوز کسی وارد نشده</div>';
+  const q=nz($('#q').value.trim());
+  const F=T.filter(t=>(!q||nz(t.fn+' '+t.ln+t.nid).includes(q))&&(filt==='all'||(filt==='in')===M.has(t.id)));
+  $('#list').innerHTML=F.map(t=>{const x=M.get(t.id);return '<div class="t"><div class="nm"><b>'+esc(t.fn)+' '+esc(t.ln)+'</b><small>'+esc(toFa(t.nid))+'</small></div>'+(x?'<span class="bd in">✅ '+hm(x.at)+'</span>':'<span class="bd out">وارد نشده</span>')+(x?'<button class="g sm" data-a="reset" data-id="'+esc(t.id)+'">↩︎</button>':'')+'</div>'}).join('')||'<div class="empty">'+(T.length?'موردی پیدا نشد':'بلیتی ثبت نشده')+'</div>';
+  renderFood(e);
+  if(tab==='bot')fillBot(e);
+  if(tab==='set'){renderSet();fillEventMeta(e)}
+  updStatus(TK.S.status,TK.S.msg);
+}
 $('#devs').onclick=ev=>{const r=ev.target.closest('[data-reset]');if(r)return resetUser(r.dataset.reset);const d=ev.target.closest('[data-dev]');if(d){openDev[d.dataset.dev]=!openDev[d.dataset.dev];render()}};
-$('#list').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.dataset.id,a=b.dataset.a;
- if(a==='reset')resetEntry(id)};
+$('#list').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.dataset.id,a=b.dataset.a;if(a==='reset')resetEntry(id)};
 setInterval(()=>{if(tab==='mon'&&!document.hidden)render()},10000);
 
 if(TK.S.creds)enterApp();else showLogin();
