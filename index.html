@@ -4,8 +4,8 @@
 <title>برنامه مادر — بلیت</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#047857">
-<script src="core.js?v=5"></script>
-<script>if(typeof TK==='undefined'||!TK.VERSION||TK.VERSION<5){document.addEventListener('DOMContentLoaded',()=>{document.body.innerHTML='<div style="padding:24px;font:16px Tahoma;direction:rtl;line-height:2">⚠️ فایل <b>core.js</b> این برنامه قدیمی است. فایل core.js را از بسته‌ی جدید جایگزین کنید (در هر سه مخزن یکسان است) و صفحه را دوباره باز کنید.</div>'})}</script>
+<script src="core.js?v=6"></script>
+<script>if(typeof TK==='undefined'||!TK.VERSION||TK.VERSION<6){document.addEventListener('DOMContentLoaded',()=>{document.body.innerHTML='<div style="padding:24px;font:16px Tahoma;direction:rtl;line-height:2">⚠️ فایل <b>core.js</b> این برنامه قدیمی است. فایل core.js را از بسته‌ی جدید جایگزین کنید (در هر سه مخزن یکسان است) و صفحه را دوباره باز کنید.</div>'})}</script>
 
 <style>
 :root{--p:#047857;--p2:#065f46;--bg:#f1f5f4;--card:#fff;--tx:#0f172a;--mu:#64748b;--ln:#e2e8f0;--ok:#16a34a;--er:#dc2626;--wa:#d97706}
@@ -46,6 +46,7 @@ nav a{flex:1;text-align:center;padding:9px 0 7px;font-size:12px;color:var(--mu);
 .empty{text-align:center;color:var(--mu);padding:14px;font-size:14px}
 @page{size:A4;margin:10mm}
 @media print{body{background:#fff;padding:0}header,main,nav,#toast,#login{display:none!important}#sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4mm}#sheet img{width:100%;break-inside:avoid}}
+.fl{display:block;font-size:13px;color:var(--mu);margin-top:8px}.svr{display:flex;gap:6px;align-items:center;margin:6px 0}.svr b{min-width:84px;font-size:14px}.svr select{flex:1}.svr input{width:110px}.evr{display:flex;align-items:center;gap:6px;padding:8px 2px;border-bottom:1px solid var(--ln)}.evr .nm{flex:1;min-width:0}.evr small{color:var(--mu);display:block}.ck{display:flex;gap:8px;align-items:center;margin:8px 0}.ck input{width:auto;margin:0}
 </style></head><body>
 <header><b>برنامه مادر</b><span id="st"></span><button onclick="doSync()" title="همگام‌سازی">🔄</button></header>
 
@@ -84,13 +85,38 @@ nav a{flex:1;text-align:center;padding:9px 0 7px;font-size:12px;color:var(--mu);
 <input id="q" placeholder="جستجو…" oninput="render()"><div id="list"></div></section>
 </div>
 
+<div id="tab-bot" style="display:none">
+<section><h3>🤖 تنظیمات ربات رزرو</h3>
+<p class="hint">این تنظیمات برای «رویداد انتخاب‌شده» روی GitHub ذخیره می‌شود و ربات تلگرام همان را خودکار اعمال می‌کند؛ نیازی به ورود دستی در سرور نیست.</p>
+<label class="ck"><input type="checkbox" id="b-on"> ثبت‌نام در ربات باز باشد</label>
+<div class="row"><div><span class="fl">قیمت هر بلیت (تومان)</span><input id="b-price" inputmode="numeric"></div><div><span class="fl">ظرفیت فروش ربات (نفر)</span><input id="b-cap" inputmode="numeric"></div></div>
+<div class="row"><div><span class="fl">حداکثر نفرات در هر سفارش</span><input id="b-max" inputmode="numeric"></div><div><span class="fl">مهلت ارسال فیش (ساعت)</span><input id="b-tmo" inputmode="decimal"></div></div>
+<span class="fl">اطلاعات هویتی مشتری</span><select id="b-nid"><option value="strict">کد ملی معتبر (با بررسی الگوریتم)</option><option value="loose">هر عدد ۱۰ رقمی (بدون بررسی اعتبار)</option><option value="photo">عکس کارت ملی به‌جای کد ملی (ادمین تایید/رد می‌کند)</option></select>
+<span class="fl">شماره کارت / حساب‌ها (برای واریز)</span><textarea id="b-bank" style="direction:rtl;font-size:14px" placeholder="شماره کارت: ...&#10;شبا: ...&#10;به نام: ..."></textarea>
+<span class="fl">پیام خوش‌آمد (اختیاری؛ خالی = پیام پیش‌فرض)</span><textarea id="b-welcome" style="direction:rtl;font-size:14px;min-height:60px"></textarea></section>
+<section><h3>🍽 پذیرایی در ربات</h3><p class="hint"><b>همراه بلیت</b>: رایگان روی بلیت همه می‌آید. <b>انتخابی</b>: مشتری برای هر نفر انتخاب می‌کند و هزینه‌اش جدا حساب می‌شود. <b>غیرفعال</b>: در ربات نیست.</p><div id="b-sv"></div></section>
+<section><h3>📤 فایل پیکربندی سرور</h3><p class="hint">این اطلاعات فقط در همین گوشی نگه داشته می‌شود و در GitHub ذخیره نمی‌شود. در پایان یک فایل <b dir="ltr">config.json</b> می‌سازد که کنار <b dir="ltr">bot.py</b> در سرور می‌گذارید.</p>
+<span class="fl">توکن ربات تلگرام (از BotFather)</span><input id="c-tg" class="l cfg" type="password" autocomplete="off" placeholder="123456789:AA...">
+<span class="fl">آیدی عددی ادمین‌ها (با ویرگول جدا کنید)</span><input id="c-admins" class="l cfg" inputmode="numeric" placeholder="111111111,222222222">
+<span class="fl">پروکسی سرور (اختیاری)</span><input id="c-proxy" class="l cfg" placeholder="http://127.0.0.1:10809">
+<span class="fl">توکن GitHub مخصوص ربات (خالی = همین توکن این برنامه)</span><input id="c-gt" class="l cfg" type="password" autocomplete="off" placeholder="github_pat_...">
+<button style="width:100%;margin-top:10px" onclick="exportCfg()">📤 ساخت و ارسال config.json</button>
+<p class="hint">⚠️ فایل شامل توکن‌هاست؛ فقط برای مسئول سرور بفرستید و بعد از انتقال از چت حذفش کنید. شناسه رویداد فعلی هم داخل آن است؛ اگر رویداد عوض شد، فایل را دوباره بسازید.</p></section>
+</div>
+
 <div id="tab-set" style="display:none">
+<section><h3>📅 رویدادها</h3>
+<input id="ne-t" placeholder="نام رویداد جدید"><div class="row"><input id="ne-d" placeholder="تاریخ (مثلا ۱۴۰۵/۰۹/۳۰)"><input id="ne-h" placeholder="ساعت (مثلا ۲۰:۰۰)"></div>
+<button style="width:100%" onclick="makeEvent()">➕ ساخت رویداد</button>
+<div id="evlist" style="margin-top:8px"></div>
+<button class="o" style="width:100%;margin-top:8px" onclick="purgeUnused()">🧹 پاک‌سازی رویدادهای بدون استفاده از GitHub</button>
+<p class="hint">«حذف» رویداد را از برنامه‌ها پنهان و بلیت‌هایش را باطل می‌کند ولی فایلش در GitHub می‌ماند. «پاک از GitHub» فایل را برای همیشه برمی‌دارد تا مخزن شلوغ نشود. پاک‌سازی گروهی، رویدادهای حذف‌شده یا بدون بلیت را (به جز رویداد انتخاب‌شده) پاک می‌کند. اگر ربات به رویدادی وصل است آن را پاک نکنید.</p></section>
 <section><h3>🔐 اتصال و توکن</h3><p class="hint" id="conn"></p>
 <p class="hint">همین توکن را در برنامه‌ی صدور و برنامه‌ی کنترل هم وارد کنید. اگر توکن را در GitHub حذف کنید، همه‌ی برنامه‌ها خودکار قفل می‌شوند و اطلاعات از گوشی‌ها پاک می‌شود.</p>
 <div class="row"><button class="o" onclick="showTok()">👁 نمایش / کپی توکن</button><button class="r" onclick="doWipe()">🚪 خروج از این گوشی</button></div></section>
 </div>
 </main>
-<nav id="nav"><a data-t="mon" class="on"><span>📊</span>پایش</a><a data-t="food"><span>🍽</span>پذیرایی</a><a data-t="tix"><span>🎫</span>بلیت‌ها</a><a data-t="set"><span>⚙️</span>تنظیمات</a></nav>
+<nav id="nav"><a data-t="mon" class="on"><span>📊</span>پایش</a><a data-t="food"><span>🍽</span>پذیرایی</a><a data-t="tix"><span>🎫</span>بلیت‌ها</a><a data-t="bot"><span>🤖</span>ربات</a><a data-t="set"><span>⚙️</span>تنظیمات</a></nav>
 <div id="dlg"><div class="bx"><p id="dm"></p><div class="row"><button id="dy">بله</button><button class="g" id="dn">خیر</button></div></div></div>
 <div id="sheet"></div><div id="toast"></div>
 
@@ -112,7 +138,7 @@ function showLogin(msg){$('#app').style.display='none';$('#nav').style.display='
 async function doLogin(){const m=$('#msg');m.className='msg';m.textContent='در حال بررسی…';$('#bgo').disabled=true;
  try{await TK.login($('#tok').value,$('#advrepo').value);$('#tok').value='';m.textContent='';enterApp()}catch(e){m.className='msg err';m.textContent=e.message}$('#bgo').disabled=false}
 function doSync(){toast('در حال همگام‌سازی…');TK.sync()}
-async function doWipe(){if(!await ask('از این گوشی خارج می‌شوید و توکن و اطلاعات ذخیره‌شده‌ی همین گوشی پاک می‌شود. (اطلاعات روی GitHub می‌ماند)'))return;TK.wipe();active=null;showLogin()}
+async function doWipe(){if(!await ask('از این گوشی خارج می‌شوید و توکن و اطلاعات ذخیره‌شده‌ی همین گوشی پاک می‌شود. (اطلاعات روی GitHub می‌ماند)'))return;TK.wipe();TK.LS('tk-botcfg',null);active=null;showLogin()}
 async function showTok(){if(!await ask('توکن نمایش داده می‌شود. آن را فقط برای برنامه‌ی کنترل خودتان استفاده کنید.'))return;const t=TK.S.creds&&TK.S.creds.t;if(!t)return;
  try{await navigator.clipboard.writeText(t);toast('توکن کپی شد')}catch(e){prompt('توکن:',t)}}
 function enterApp(){$('#login').style.display='none';$('#nav').style.display='flex';$('#app').style.display='block';TK.S.onChange=render;TK.S.onStatus=updStatus;TK.S.onAuthLost=m=>{active=null;showLogin(m)};
@@ -151,8 +177,55 @@ function renderFood(e){if(!e){$('#fcards').innerHTML='<div class="empty">روی�
  $('#fdevs').innerHTML=FD.map(d=>{const c=TK.devServeCounts(e.eid,d.dev);return `<div class="dv"><span class="dot ${d.online?'on':''}"></span><div class="nm"><b>${esc(d.name)}</b><small>${d.online?'آنلاین':'آخرین اتصال: '+ago(d.seen)}${d.act?' · '+esc(d.act):''}</small><small>${Object.keys(c).map(k=>TK.svName(k)+': '+toFa(c[k])).join(' · ')||'—'}</small></div></div>`}).join('')}
 $('#fcards').onclick=ev=>{const d=ev.target.closest('[data-sv]');if(d){openSv[d.dataset.sv]=!openSv[d.dataset.sv];render()}};
 
+
+/* ---------- رویدادها (ساخت / حذف / پاک‌سازی) ---------- */
+function makeEvent(){const t=$('#ne-t').value.trim();if(!t)return toast('نام رویداد را بنویسید');
+ const eid=TK.newEvent({title:t,date:fa2en($('#ne-d').value.trim()),time:fa2en($('#ne-h').value.trim())});active=eid;TK.LS('tk-active',eid);
+ ['#ne-t','#ne-d','#ne-h'].forEach(i=>$(i).value='');toast('رویداد ساخته شد');render()}
+async function delEv(eid){const e=TK.S.data[eid];if(!e||!await ask('رویداد «'+e.title+'» حذف شود؟\nهمه‌ی بلیت‌های آن باطل می‌شوند.'))return;TK.delEvent(eid);if(active===eid)active=null;render()}
+async function purgeEv(eid){const e=TK.S.data[eid];if(!e)return;const n=TK.tickets(e).length;
+ if(!await ask('رویداد «'+e.title+'» برای همیشه از GitHub پاک شود؟'+(n?'\n⚠️ '+toFa(n)+' بلیت فعال دارد و همه باطل می‌شوند.':'')+'\nاگر ربات به این رویداد وصل است از کار می‌افتد.'))return;
+ try{await TK.purgeEvent(eid);if(active===eid)active=null;toast('پاک شد');render()}catch(x){toast('خطا: '+(x.message||x))}}
+async function purgeUnused(){const L=TK.allEvents().filter(e=>e.eid!==active&&(e.deleted||!TK.tickets(e).length));
+ if(!L.length)return toast('رویداد بدون استفاده‌ای وجود ندارد');
+ if(!await ask('این '+toFa(L.length)+' رویداد (حذف‌شده یا بدون بلیت) برای همیشه از GitHub پاک شوند؟\n'+L.map(e=>'• '+e.title+(e.date?' — '+toFa(e.date):'')).join('\n')))return;
+ let ok=0;for(const e of L){try{await TK.purgeEvent(e.eid);ok++}catch(x){toast('خطا: '+(x.message||x));break}}toast(toFa(ok)+' رویداد پاک شد');render()}
+function renderSet(){const L=TK.allEvents();
+ $('#evlist').innerHTML=L.map(e=>{const n=e.deleted?0:TK.tickets(e).length;
+  return `<div class="evr"><div class="nm"><b>${esc(e.title)}${e.eid===active?' ✅':''}</b><small>${e.date?esc(toFa(e.date))+' · ':''}${e.deleted?'حذف‌شده':toFa(n)+' بلیت'} · <span dir="ltr">${esc(e.eid)}</span></small></div>${e.deleted?'':`<button class="g sm" data-ev="del" data-id="${esc(e.eid)}">حذف</button>`}<button class="r sm" data-ev="purge" data-id="${esc(e.eid)}">پاک از GitHub</button></div>`}).join('')||'<div class="empty">رویدادی وجود ندارد</div>'}
+$('#evlist').onclick=ev=>{const b=ev.target.closest('[data-ev]');if(!b)return;b.dataset.ev==='del'?delEv(b.dataset.id):purgeEv(b.dataset.id)};
+
+/* ---------- تنظیمات ربات ---------- */
+const BOT_DEF={on:true,cap:100,price:0,max:10,tmo:3,nid:'strict',bank:'',welcome:'',sv:{}};
+const botOf=e=>Object.assign({},BOT_DEF,e&&e.bot||{});
+const cfgGet=()=>TK.LS('tk-botcfg')||{};
+let botKey='',cfgInit=false;
+function svRows(b){return TK.SERVICES.map(s=>{const v=(b.sv||{})[s.k]||{m:'off',p:0};
+ return `<div class="svr"><b>${s.i} ${s.n}</b><select id="bsm-${s.k}"><option value="off" ${v.m==='inc'||v.m==='opt'?'':'selected'}>غیرفعال</option><option value="inc" ${v.m==='inc'?'selected':''}>همراه بلیت (رایگان)</option><option value="opt" ${v.m==='opt'?'selected':''}>انتخابی با قیمت</option></select><input id="bsp-${s.k}" inputmode="numeric" placeholder="تومان" style="display:${v.m==='opt'?'':'none'}" value="${v.m==='opt'?v.p:''}"></div>`}).join('')}
+function fillBot(e){if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#tab-bot'))return;
+ const k=e?e.eid+'|'+(e.mu||0):'';if(k===botKey&&cfgInit)return;botKey=k;const b=botOf(e);
+ $('#b-on').checked=!!b.on;$('#b-price').value=b.price||'';$('#b-cap').value=b.cap||'';$('#b-max').value=b.max||'';$('#b-tmo').value=b.tmo||'';$('#b-nid').value=b.nid;$('#b-bank').value=b.bank||'';$('#b-welcome').value=b.welcome||'';$('#b-sv').innerHTML=svRows(b);
+ if(!cfgInit){const c=cfgGet();$('#c-tg').value=c.tg||'';$('#c-admins').value=c.admins||'';$('#c-proxy').value=c.px||'';$('#c-gt').value=c.gt||'';cfgInit=true}}
+function collectBot(){const n=id=>parseInt(fa2en($(id).value).replace(/[^\d]/g,''))||0,sv={};
+ TK.SERVICES.forEach(s=>{const m=$('#bsm-'+s.k)?$('#bsm-'+s.k).value:'off';if(m!=='off')sv[s.k]={m,p:m==='opt'?n('#bsp-'+s.k):0}});
+ return{on:$('#b-on').checked,cap:n('#b-cap'),price:n('#b-price'),max:Math.max(1,n('#b-max')),tmo:parseFloat(fa2en($('#b-tmo').value))||3,nid:$('#b-nid').value,bank:$('#b-bank').value.trim(),welcome:$('#b-welcome').value.trim(),sv}}
+function saveBot(){const e=cur();if(!e)return toast('اول یک رویداد انتخاب کنید');TK.setMeta(e.eid,{bot:collectBot()});toast('ذخیره شد')}
+function saveCfg(){TK.LS('tk-botcfg',{tg:$('#c-tg').value.trim(),admins:$('#c-admins').value.trim(),px:$('#c-proxy').value.trim(),gt:$('#c-gt').value.trim()})}
+$('#tab-bot').addEventListener('change',ev=>{const t=ev.target;if(t.classList.contains('cfg'))return saveCfg();
+ if(t.id&&t.id.startsWith('bsm-')){$('#bsp-'+t.id.slice(4)).style.display=t.value==='opt'?'':'none'}saveBot()});
+async function exportCfg(){const e=cur();if(!e)return toast('اول یک رویداد انتخاب کنید');saveCfg();const c=cfgGet(),tg=(c.tg||'').trim();
+ if(!/^\d{6,}:[\w-]{30,}$/.test(tg))return toast('توکن ربات تلگرام درست وارد نشده');
+ const ids=(c.admins||'').split(/[\s,،]+/).map(fa2en).filter(x=>/^\d{5,}$/.test(x)).map(Number);if(!ids.length)return toast('آیدی عددی حداقل یک ادمین را وارد کنید');
+ const cr=TK.S.creds,gt=(c.gt||'').trim()||cr.t,px=(c.px||'').trim();
+ if(px&&!/^(https?|socks5h?):\/\/\S+$/.test(px))return toast('آدرس پروکسی درست نیست. مثال: http://127.0.0.1:10809');
+ if(!await ask('فایل شامل توکن ربات و توکن GitHub است. فقط برای مسئول سرور بفرستید. ادامه؟'))return;
+ const cfg={telegram_token:tg,admin_ids:ids,github_token:gt,github_owner:cr.o,github_repo:cr.r,event_id:e.eid,event_title:e.title,proxy:px,settings:collectBot()};
+ const f=new File([JSON.stringify(cfg,null,2)],'config.json',{type:'application/json'});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'config.json'});return}}catch(x){if(x.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download='config.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('config.json دانلود شد')}
+
 /* ---------- نمایش ---------- */
-function setTab(t){tab=t;['mon','food','tix','set'].forEach(x=>{$('#tab-'+x).style.display=x===t?'':'none'});document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));
+function setTab(t){tab=t;['mon','food','tix','bot','set'].forEach(x=>{$('#tab-'+x).style.display=x===t?'':'none'});document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));
  $('#evbar').style.display=t==='set'?'none':'';render()}
 $('#nav').onclick=e=>{const a=e.target.closest('a');if(a)setTab(a.dataset.t)};
 document.querySelector('.chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;document.querySelectorAll('.chips button').forEach(x=>x.classList.toggle('on',x===b));render()};
@@ -173,7 +246,7 @@ function render(){if($('#app').style.display==='none')return;autoSel();const sel
  const q=nz($('#q').value.trim());
  const F=T.filter(t=>(!q||nz(t.fn+' '+t.ln+t.nid).includes(q))&&(filt==='all'||(filt==='in')===M.has(t.id)));
  $('#list').innerHTML=F.map(t=>{const x=M.get(t.id);return `<div class="t"><div class="nm"><b>${esc(t.fn)} ${esc(t.ln)}</b><small>${esc(toFa(t.nid))}</small></div>${x?`<span class="bd in">✅ ${hm(x.at)}</span>`:'<span class="bd out">وارد نشده</span>'}${x?`<button class="g sm" data-a="reset" data-id="${esc(t.id)}">↩︎</button>`:''}</div>`}).join('')||'<div class="empty">'+(T.length?'موردی پیدا نشد':'بلیتی ثبت نشده')+'</div>';
- renderFood(e);updStatus(TK.S.status,TK.S.msg)}
+ renderFood(e);if(tab==='bot')fillBot(e);if(tab==='set')renderSet();updStatus(TK.S.status,TK.S.msg)}
 $('#devs').onclick=ev=>{const r=ev.target.closest('[data-reset]');if(r)return resetUser(r.dataset.reset);const d=ev.target.closest('[data-dev]');if(d){openDev[d.dataset.dev]=!openDev[d.dataset.dev];render()}};
 $('#list').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.dataset.id,a=b.dataset.a;
  if(a==='reset')resetEntry(id)};

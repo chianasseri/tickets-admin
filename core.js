@@ -217,6 +217,11 @@ function devServeCounts(eid,dev){const e=S.data[eid],d=S.serves[dev],r={};if(!e|
 function markServe(eid,key,id){const m=S.mine;m.sv[eid]=m.sv[eid]||{};m.sv[eid][key]=m.sv[eid][key]||{};m.sv[eid][key][id]=now();S.mineDirty=true;persist();S.onChange();schedPush(true)}
 function eligible(e,key){return tickets(e).filter(t=>svOf(t,e).includes(key))}
 function findTicket(id){for(const e of events()){const t=e.tickets[id];if(t&&!t.del)return{e,t}}return null}
-return{VERSION:5,SERVICES,svName,svOf,pullServes,serveMap,servedOf,devServeCounts,markServe,eligible,S,LS,esc,rnd,fa2en,nz,toFa,okNid,sig,init,login,discover,verify,wipe,authLost,stop,start,sync,pullChecks,pullEvents,setStatus,events,tickets,
+/* ---- مدیریت رویدادها (فقط مادر): پاک‌کردن دائمی از GitHub ---- */
+const allEvents=()=>Object.values(S.data).filter(e=>e&&e.eid).sort((a,b)=>(a.created||0)-(b.created||0));
+async function purgeEvent(eid){if(!/^[a-z0-9]{4,20}$/.test(eid))throw new Error('شناسه نامعتبر');const p=repo()+'/contents/events/'+eid+'.json';
+ const g=await gh('GET',p);if(g.s!==404){if(g.s!==200)throw httpErr(g);const r=await gh('DELETE',p,{message:'purge',sha:g.j.sha});if(r.s!==200)throw httpErr(r)}
+ delete S.data[eid];delete S.shas[eid];S.dirty.delete(eid);Object.keys(ET).forEach(k=>delete ET[k]);persist();S.onChange()}
+return{VERSION:6,allEvents,purgeEvent,SERVICES,svName,svOf,pullServes,serveMap,servedOf,devServeCounts,markServe,eligible,S,LS,esc,rnd,fa2en,nz,toFa,okNid,sig,init,login,discover,verify,wipe,authLost,stop,start,sync,pullChecks,pullEvents,setStatus,events,tickets,
  newEvent,setMeta,delEvent,addTicket,addTickets,delTicket,delAll,resetEntry,resetAll,resetDev,devEntries,entryMap,entryOf,devices,markEntry,bump,setName,setAct,findTicket,mergeEvent,b64,unb64,ONLINE_MS}
 })();
