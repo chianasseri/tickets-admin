@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#047857">
 <script src="jdate.js?v=1"></script>
-<script src="core.js?v=6"></script>
+<script src="core.js?v=7"></script>
 <script>if(typeof TK==='undefined'||!TK.VERSION||TK.VERSION<6){document.addEventListener('DOMContentLoaded',()=>{document.body.innerHTML='<div style="padding:24px;font:16px Tahoma;direction:rtl;line-height:2">⚠️ فایل <b>core.js</b> این برنامه قدیمی است. فایل core.js را از بسته‌ی جدید جایگزین کنید (در هر سه مخزن یکسان است) و صفحه را دوباره باز کنید.</div>'})}</script>
 
 <style>
@@ -67,7 +67,7 @@ nav a{flex:1;text-align:center;padding:9px 0 7px;font-size:12px;color:var(--mu);
 </main>
 
 <main id="app" style="display:none">
-<section id="evbar"><select id="evsel" onchange="selEvent(this.value)"></select></section>
+<section id="evbar"><select id="evsel" onchange="selEvent(this.value)"></select><div id="evtot" class="hint" style="margin-top:6px;font-weight:700"></div></section>
 
 <div id="tab-mon">
 <section><div class="stats"><div>کل بلیت‌ها<b id="s1">۰</b></div><div>وارد شده<b id="s2">۰</b></div><div class="w">باقی‌مانده<b id="s3">۰</b></div></div><div class="bar"><i id="pb"></i></div></section>
@@ -99,7 +99,8 @@ nav a{flex:1;text-align:center;padding:9px 0 7px;font-size:12px;color:var(--mu);
 <section><h3>🍽 پذیرایی رویداد (ربات و برنامه صدور)</h3><p class="hint"><b>همراه بلیت</b>: رایگان روی بلیت همه می‌آید. <b>انتخابی</b>: مشتری برای هر نفر انتخاب می‌کند و هزینه‌اش جدا حساب می‌شود. <b>غیرفعال</b>: در ربات نیست.</p><div id="b-sv"></div></section>
 <section><h3>📤 فایل پیکربندی سرور</h3><p class="hint">این اطلاعات فقط در همین گوشی نگه داشته می‌شود و در GitHub ذخیره نمی‌شود. در پایان یک فایل <b dir="ltr">config.json</b> می‌سازد که کنار <b dir="ltr">bot.py</b> در سرور می‌گذارید.</p>
 <span class="fl">توکن ربات تلگرام (از BotFather)</span><input id="c-tg" class="l cfg" type="password" autocomplete="off" placeholder="123456789:AA...">
-<span class="fl">آیدی عددی ادمین‌ها (با ویرگول جدا کنید)</span><input id="c-admins" class="l cfg" inputmode="numeric" placeholder="111111111,222222222">
+<span class="fl">آیدی عددی ادمین اصلی (مدیر فروش؛ فقط یک نفر)</span><input id="c-owner" class="l cfg" inputmode="numeric" placeholder="111111111">
+<span class="fl">آیدی عددی ادمین‌های معمولی (فقط تایید/رد سفارش؛ با ویرگول جدا کنید)</span><input id="c-admins" class="l cfg" inputmode="numeric" placeholder="222222222,333333333">
 <span class="fl">پروکسی سرور (اختیاری)</span><div class="row"><select id="c-ptype" class="cfg" style="flex:0 0 120px"><option value="">بدون پروکسی</option><option value="http">HTTP</option><option value="socks5h">SOCKS5</option></select><input id="c-proxy" class="l cfg" placeholder="127.0.0.1:10809"></div>
 <span class="fl">توکن GitHub مخصوص ربات (خالی = همین توکن این برنامه)</span><input id="c-gt" class="l cfg" type="password" autocomplete="off" placeholder="github_pat_...">
 <button style="width:100%;margin-top:10px" onclick="exportCfg()">📤 ساخت و ارسال config.json</button>
@@ -208,23 +209,24 @@ function fillBot(e){if(document.activeElement&&document.activeElement.closest&&d
  const k=e?e.eid+'|'+(e.mu||0):'';if(k===botKey&&cfgInit)return;botKey=k;const b=botOf(e);
  $('#b-title').value=e?e.title:'';JD.set('b-date',e&&e.date||'');$('#b-time').value=e&&e.time||'';
  $('#b-on').checked=!!b.on;$('#b-price').value=b.price||'';$('#b-cap').value=b.cap||'';$('#b-max').value=b.max||'';{const v=String(b.tmm||(b.tmo?Math.round(b.tmo*60):30)),sel=$('#b-tmm');if(![...sel.options].some(o=>o.value===v))sel.add(new Option(v+' دقیقه',v));sel.value=v}$('#b-nid').value=b.nid;$('#b-bank').value=b.bank||'';$('#b-welcome').value=b.welcome||'';$('#b-sv').innerHTML=svRows(b);
- if(!cfgInit){const c=cfgGet();$('#c-tg').value=c.tg||'';$('#c-admins').value=c.admins||'';{let pt=c.pt||'',px=c.px||'';const mm=/^(\w+):\/\/(.+)$/.exec(px);if(mm){pt=pt||mm[1];px=mm[2]}if(pt==='socks5')pt='socks5h';if(pt==='https')pt='http';$('#c-ptype').value=pt;$('#c-proxy').value=px}$('#c-gt').value=c.gt||'';cfgInit=true}}
+ if(!cfgInit){const c=cfgGet();$('#c-tg').value=c.tg||'';$('#c-owner').value=c.owner||'';$('#c-admins').value=c.admins||'';{let pt=c.pt||'',px=c.px||'';const mm=/^(\w+):\/\/(.+)$/.exec(px);if(mm){pt=pt||mm[1];px=mm[2]}if(pt==='socks5')pt='socks5h';if(pt==='https')pt='http';$('#c-ptype').value=pt;$('#c-proxy').value=px}$('#c-gt').value=c.gt||'';cfgInit=true}}
 function collectBot(){const n=id=>parseInt(fa2en($(id).value).replace(/[^\d]/g,''))||0,sv={};
  TK.SERVICES.forEach(s=>{const m=$('#bsm-'+s.k)?$('#bsm-'+s.k).value:'off';if(m!=='off')sv[s.k]={m,p:m==='opt'?n('#bsp-'+s.k):0,d:($('#bsd-'+s.k).value||'').trim()}});
  return{on:$('#b-on').checked,cap:n('#b-cap'),price:n('#b-price'),max:Math.max(1,n('#b-max')),tmm:parseInt($('#b-tmm').value)||30,nid:$('#b-nid').value,bank:$('#b-bank').value.trim(),welcome:$('#b-welcome').value.trim(),sv}}
 function saveBot(){const e=cur();if(!e)return toast('اول یک رویداد انتخاب کنید');const b=collectBot(),svl=Object.keys(b.sv),svc=svl.filter(k=>b.sv[k].m==='inc'),svd={};svl.forEach(k=>{if(b.sv[k].d)svd[k]=b.sv[k].d});TK.setMeta(e.eid,{bot:b,svl,svc,svd});toast('ذخیره شد')}
 function saveEv(){const e=cur();if(!e)return;TK.setMeta(e.eid,{title:$('#b-title').value.trim()||e.title,date:JD.get('b-date'),time:$('#b-time').value});toast('ذخیره شد')}
-function saveCfg(){TK.LS('tk-botcfg',{tg:$('#c-tg').value.trim(),admins:$('#c-admins').value.trim(),pt:$('#c-ptype').value,px:$('#c-proxy').value.trim(),gt:$('#c-gt').value.trim()})}
+function saveCfg(){TK.LS('tk-botcfg',{tg:$('#c-tg').value.trim(),owner:$('#c-owner').value.trim(),admins:$('#c-admins').value.trim(),pt:$('#c-ptype').value,px:$('#c-proxy').value.trim(),gt:$('#c-gt').value.trim()})}
 $('#tab-bot').addEventListener('change',ev=>{const t=ev.target;if(t.classList.contains('cfg'))return saveCfg();
  if(t.id==='b-title'||t.id==='b-time'||t.closest('#b-date'))return saveEv();
  if(t.id&&t.id.startsWith('bsm-')){const k=t.id.slice(4);$('#bsp-'+k).style.display=t.value==='opt'?'':'none';$('#bsd-'+k).style.display=t.value==='off'?'none':''}saveBot()});
 async function exportCfg(){const e=cur();if(!e)return toast('اول یک رویداد انتخاب کنید');saveCfg();const c=cfgGet(),tg=(c.tg||'').trim();
  if(!/^\d{6,}:[\w-]{30,}$/.test(tg))return toast('توکن ربات تلگرام درست وارد نشده');
- const ids=(c.admins||'').split(/[\s,،]+/).map(fa2en).filter(x=>/^\d{5,}$/.test(x)).map(Number);if(!ids.length)return toast('آیدی عددی حداقل یک ادمین را وارد کنید');
+ const own=fa2en((c.owner||'').trim());if(!/^\d{5,}$/.test(own))return toast('آیدی عددی ادمین اصلی را وارد کنید');
+ const ids=[Number(own)];(c.admins||'').split(/[\s,،]+/).map(fa2en).filter(x=>/^\d{5,}$/.test(x)).map(Number).forEach(x=>{if(!ids.includes(x))ids.push(x)});
  const cr=TK.S.creds,gt=(c.gt||'').trim()||cr.t,hp=(c.px||'').trim().replace(/^\w+:\/\//,'');
  if(c.pt&&!/^[\w.\-]+:\d{2,5}$/.test(hp))return toast('پروکسی را به‌صورت آدرس:پورت بنویسید. مثال: 127.0.0.1:10809');const px=c.pt&&hp?c.pt+'://'+hp:'';
  if(!await ask('فایل شامل توکن ربات و توکن GitHub است. فقط برای مسئول سرور بفرستید. ادامه؟'))return;
- const cfg={telegram_token:tg,admin_ids:ids,github_token:gt,github_owner:cr.o,github_repo:cr.r,event_id:e.eid,event_title:e.title,proxy:px,settings:collectBot()};
+ const cfg={telegram_token:tg,admin_ids:ids,owner_id:Number(own),github_token:gt,github_owner:cr.o,github_repo:cr.r,event_id:e.eid,event_title:e.title,proxy:px,settings:collectBot()};
  const f=new File([JSON.stringify(cfg,null,2)],'config.json',{type:'application/json'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'config.json'});return}}catch(x){if(x.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download='config.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('config.json دانلود شد')}
@@ -279,7 +281,7 @@ function render(){if($('#app').style.display==='none')return;autoSel();const sel
  sel.innerHTML=L.map(x=>`<option value="${esc(x.eid)}" ${e&&x.eid===e.eid?'selected':''}>${esc(x.title)}${x.date?' — '+esc(toFa(x.date)):''}</option>`).join('')||'<option>— رویدادی وجود ندارد —</option>';
  sel.disabled=!L.length;
  const M=e?TK.entryMap(e.eid):new Map(),T=TK.tickets(e),u=T.filter(t=>M.has(t.id)).length;
- $('#s1').textContent=toFa(T.length);$('#s2').textContent=toFa(u);$('#s3').textContent=toFa(T.length-u);$('#pb').style.width=(T.length?Math.round(u*100/T.length):0)+'%'; /* دستگاه‌های کنترل */
+ $('#s1').textContent=toFa(T.length);$('#evtot').textContent='🎫 تعداد کل بلیت‌ها: '+toFa(T.length);$('#s2').textContent=toFa(u);$('#s3').textContent=toFa(T.length-u);$('#pb').style.width=(T.length?Math.round(u*100/T.length):0)+'%'; /* دستگاه‌های کنترل */
  const D=TK.devices().filter(d=>d.kind!=='food'),on=D.filter(d=>d.online);$('#onl').textContent=toFa(on.length);$('#onl2').textContent=D.length?'آنلاین از '+toFa(D.length)+' دستگاه کنترل':'هنوز دستگاه کنترلی متصل نشده';
  const per={};M.forEach(x=>{per[x.dev]=(per[x.dev]||0)+1});
  $('#devs').innerHTML=D.map(d=>{const L=e?TK.devEntries(e.eid,d.dev):[],o=openDev[d.dev];
